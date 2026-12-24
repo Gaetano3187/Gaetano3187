@@ -1,0 +1,5 @@
+# Copie messe qui solo perche' l'app possa aprirle e scaricarle: la
+# sorgente sta nel repository Jarvis (docs/grafica.md), e la pagina si
+# rifa' con scripts/grafica-html.py. Qui sono di passaggio.
+grafica.md
+grafica-jarvis.html
