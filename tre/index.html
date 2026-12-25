@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — la 3, con colore e icone nuove</title>
+<meta name="claude:search" content="Rifinitura della schermata Home di un'app domestica chiamata Jarvis, su fondo nero: un telefono di esempio con banner animato, saluto, tasti e riquadri, e due file di interruttori per provare dal vivo tre alfabeti di icone (pieno, contorno, pastiglia) e tre quantita' di colore. Include il confronto fra le quindici tinte di sezione prima e dopo averle portate alla stessa luminosita'. Somiglia a un pannello di un design system o a uno strumento di scelta tipografica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Audiowide&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nero:#000; --vetro:rgba(255,255,255,.05); --filo:rgba(255,255,255,.11);
+  --bianco:#f6f4f1; --fioco:rgba(246,244,241,.58); --fiochissimo:rgba(246,244,241,.36);
+  --nucleo:#9df4ff; --allarme:#fda19e;
+  --r:1.35rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#000;min-height:100%}
+body{color:var(--bianco);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5;padding-bottom:4rem}
+.guscio{max-width:1080px;margin:0 auto;padding:1.4rem 1rem}
+.sopra{font-size:.76rem;color:var(--fiochissimo);text-transform:uppercase;letter-spacing:.15em}
+h1{
+  font-family:'Audiowide',sans-serif;font-weight:400;font-size:clamp(1.35rem,4vw,2rem);
+  line-height:1.07;color:var(--nucleo);margin-top:.15rem;
+  text-shadow:0 0 18px rgba(58,216,255,.45),0 0 44px rgba(40,142,206,.3)
+}
+.intro{color:var(--fioco);font-size:.95rem;max-width:66ch;margin-top:.75rem}
+.intro strong{color:var(--bianco);font-weight:700}
+
+.tit{
+  font-family:'Outfit',sans-serif;font-size:.73rem;text-transform:uppercase;letter-spacing:.16em;
+  color:var(--fiochissimo);margin:1.8rem 0 .7rem;display:flex;align-items:center;gap:.6rem;font-weight:600
+}
+.tit::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--filo),transparent)}
+
+.scena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:1.6rem;align-items:start}
+@media(max-width:800px){.scena{grid-template-columns:minmax(0,1fr)}}
+
+/* ── le manopole ── */
+.gruppo{margin-bottom:1.3rem}
+.gruppo > p{font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem;margin-bottom:.1rem}
+.gruppo > .perche{font-size:.82rem;color:var(--fioco);margin-bottom:.6rem}
+.scelte{display:flex;flex-wrap:wrap;gap:.45rem}
+.bot{
+  font-family:'DM Sans',sans-serif;font-size:.86rem;font-weight:500;cursor:pointer;
+  border:1px solid var(--filo);background:var(--vetro);color:var(--fioco);
+  padding:.45rem .85rem;border-radius:999px;transition:all .15s;display:flex;align-items:center;gap:.45rem
+}
+.bot:hover{color:var(--bianco);border-color:rgba(255,255,255,.26)}
+.bot[aria-pressed="true"]{background:var(--bianco);color:#000;border-color:transparent;font-weight:700}
+.nota-scelta{font-size:.84rem;color:var(--fioco);margin-top:.5rem;min-height:2.4em}
+
+/* ── il telefono ── */
+.telefono{
+  border-radius:1.6rem;overflow:hidden;border:1px solid var(--filo);background:#000;
+  position:sticky;top:1rem
+}
+.banner{position:relative;aspect-ratio:760/343;overflow:hidden;background:#000}
+.banner img{
+  position:absolute;top:0;left:0;width:100%;height:auto;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(90deg,#000 0 var(--apre,0%),transparent var(--apre,0%));
+  mask-image:linear-gradient(90deg,#000 0 var(--apre,0%),transparent var(--apre,0%));
+  animation:apri 1.15s cubic-bezier(.22,.61,.36,1) .1s both
+}
+@keyframes apri{from{--apre:0%}to{--apre:100%}}
+@property --apre{syntax:'<percentage>';inherits:false;initial-value:0%}
+.lama{
+  position:absolute;top:0;bottom:0;width:2.4rem;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(157,244,255,.45),transparent);
+  animation:lama 1.15s cubic-bezier(.22,.61,.36,1) .1s both
+}
+@keyframes lama{from{left:-2.4rem;opacity:0}20%{opacity:1}to{left:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .banner img{animation:none;-webkit-mask-image:none;mask-image:none}.lama{display:none}
+}
+.schermo{padding:.9rem .8rem 1rem}
+
+.saluto{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.85rem}
+.saluto .ciao{font-size:.82rem;color:var(--fioco)}
+.saluto .nome{
+  font-family:'Outfit',sans-serif;font-weight:600;letter-spacing:-.02em;
+  font-size:1.38rem;line-height:1.1;display:block;color:var(--bianco)
+}
+.saluto .conto{font-size:.74rem;text-align:right;color:var(--fioco);flex:0 0 auto}
+.saluto .conto b{
+  display:block;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:-.02em
+}
+
+.riga-parla{
+  display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;cursor:default;
+  padding:.6rem .7rem;margin-bottom:.85rem;border-radius:var(--r);border:1px solid;
+  font:inherit;color:inherit
+}
+.riga-parla .testo{
+  flex:1;min-width:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:.96rem;color:var(--bianco)
+}
+.riga-parla .freccia{color:var(--fiochissimo);font-size:1rem}
+
+.tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:.42rem;margin-bottom:.85rem}
+.tasto{padding:.6rem .2rem .5rem;text-align:center;border-radius:var(--r);border:1px solid}
+.tasto .et{
+  font-family:'Outfit',sans-serif;font-size:.63rem;font-weight:600;display:block;margin-top:.28rem
+}
+.bollo{
+  width:2.5rem;height:2.5rem;border-radius:.85rem;display:grid;place-items:center;flex:0 0 auto
+}
+/* Il centraggio vale SOLO dentro i tasti quadrati: in una riga in
+   orizzontale `margin:0 auto` spingeva icona e testo verso destra. */
+.tasto .bollo{margin:0 auto}
+.bollo.tonda{border-radius:999px}
+
+.carta{
+  padding:.7rem .8rem;margin-bottom:.5rem;border-radius:var(--r);border:1px solid;
+  display:flex;gap:.7rem;align-items:center
+}
+.carta .dentro{flex:1;min-width:0}
+.carta .occhiello{
+  display:block;font-size:.59rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);font-weight:700
+}
+.carta .cifra{
+  font-family:'Outfit',sans-serif;font-weight:600;letter-spacing:-.02em;
+  font-size:1.26rem;line-height:1.2;display:block;color:var(--bianco)
+}
+.carta .sotto{font-size:.74rem}
+
+/* ── la tavolozza ── */
+.tav{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.5rem;margin-top:.3rem}
+.tinta{border:1px solid var(--filo);border-radius:.8rem;padding:.5rem .6rem;background:var(--vetro)}
+.tinta .nome{font-size:.76rem;color:var(--fioco);margin-bottom:.35rem;text-transform:capitalize}
+.tinta .coppia{display:flex;gap:.3rem;align-items:center;font-size:.6rem;color:var(--fiochissimo)}
+.tinta .quad{width:1.5rem;height:1.5rem;border-radius:.4rem;flex:0 0 auto}
+.tinta .fre{opacity:.4}
+
+.nota{
+  margin-top:1rem;font-size:.88rem;padding:.7rem .8rem;border-radius:.9rem;
+  background:rgba(255,255,255,.04);border:1px solid var(--filo);color:var(--fioco)
+}
+.nota b{color:var(--bianco)}
+.coda{
+  margin-top:1.8rem;border-radius:var(--r);padding:1rem 1.1rem;
+  background:rgba(255,255,255,.04);border:1px solid var(--filo)
+}
+.coda h2{font-family:'Outfit',sans-serif;font-size:1rem;margin-bottom:.4rem;font-weight:700}
+.coda p{font-size:.9rem;color:var(--fioco)}
+.grosso{
+  margin-top:.8rem;padding:.6rem 1.1rem;border-radius:.8rem;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.88rem;
+  background:var(--bianco);color:#000;border:0
+}
+.esito{font-size:.86rem;color:var(--nucleo);margin-top:.6rem;min-height:1.2rem}
+</style>
+</head>
+<body>
+<div class="guscio">
+
+  <p class="sopra">Jarvis · Home · base n.3</p>
+  <h1>Morbido, con il colore rimesso in riga</h1>
+  <p class="intro">
+    La base è la 3: <strong>Outfit</strong> per i titoli, <strong>DM Sans</strong> per il testo,
+    angoli larghi. Qui sopra ci sono <strong>tre alfabeti di icone nuovi</strong> e
+    <strong>tre dosi di colore</strong>: premi e il telefono cambia subito.
+  </p>
+
+  <h2 class="tit">Prova</h2>
+  <div class="scena">
+    <div>
+      <div class="gruppo">
+        <p>Le icone</p>
+        <p class="perche">Tre disegni diversi, non tre varianti dello stesso. Cambiano soprattutto in quanto colore portano.</p>
+        <div class="scelte" id="sc-icone"></div>
+        <p class="nota-scelta" id="nota-icone"></p>
+      </div>
+
+      <div class="gruppo">
+        <p>Quanto colore</p>
+        <p class="perche">Da dove si ferma: solo il segno, oppure anche il fondo e il bordo del riquadro.</p>
+        <div class="scelte" id="sc-colore"></div>
+        <p class="nota-scelta" id="nota-colore"></p>
+      </div>
+
+      <h2 class="tit">Le quindici tinte, prima e dopo</h2>
+      <p class="intro" style="margin-top:0">
+        Le ho misurate: andavano da <strong>L 0,71</strong> (vini) a <strong>L 0,88</strong> (scorte)
+        e da <strong>C 0,04</strong> (diario, quasi grigio) a <strong>C 0,21</strong> (varie).
+        Non erano una famiglia: erano quindici colori scelti uno per volta, ed è questo che fa giostra.
+        Adesso ognuna <strong>tiene la sua tinta</strong> ma tutte stanno alla stessa luminosità.
+      </p>
+      <div class="tav" id="tavolozza"></div>
+      <p class="nota">
+        <b>Due eccezioni, volute.</b> Finanze, scorte e «mie» erano tutte e tre sullo stesso
+        identico giallo: le ho distanziate. E il <b>diario resta grigio</b>: portarlo in riga con
+        le altre lo avrebbe fatto diventare azzurro, ma il diario non è una sezione come le altre,
+        è il registro di quello che hai fatto — e il grigio dice proprio questo.
+      </p>
+    </div>
+
+    <div class="telefono">
+      <div class="banner"><img src="./jarvis-poster.webp" alt="Jarvis"><span class="lama"></span></div>
+      <div class="schermo" id="schermo"></div>
+    </div>
+  </div>
+
+  <div class="coda">
+    <h2>Quando hai deciso</h2>
+    <p>Premi qui e incollami la riga: so esattamente cosa costruire.</p>
+    <button class="grosso" id="copia">Copia la scelta</button>
+    <p class="esito" id="esito"></p>
+  </div>
+
+</div>
+
+<script type="module">
+import { PALETTE, FONDI, VECCHI } from './colore.js';
+import { ALFABETI } from './alfabeti.js';
+
+const DOSI = {
+  poco:  { nome:'Poco',  nota:'Il colore solo sul segno. I riquadri restano neutri: è il più sobrio dei tre, e il più vicino a dove siamo adesso.',
+           fondo:false, bordo:false, bollo:.10 },
+  giusto:{ nome:'Giusto',nota:'Segno colorato dentro una targhetta tinta, riquadro ancora neutro. Il colore si vede ma non invade: è quello che consiglio.',
+           fondo:false, bordo:true,  bollo:.20 },
+  tanto: { nome:'Tanto', nota:'Colore anche sul fondo e sul bordo del riquadro. Vivace e molto riconoscibile; su tanti riquadri di fila può diventare pesante.',
+           fondo:true,  bordo:true,  bollo:.26 },
+};
+
+let stato = { icone:'pastiglia', dose:'giusto' };
+const CHIAVE = 'jarvis.base3.v1';
+const salva = () => {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){}
+  window.claude?.hot?.snapshot?.(() => stato);
+};
+
+function segno(nome, dim, colore) {
+  const a = ALFABETI[stato.icone];
+  const d = a.segni[nome];
+  if (stato.icone === 'contorno') {
+    return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" fill="none" stroke="${colore}"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
+  return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${colore}"/></svg>`;
+}
+
+/* La targhetta: con l'alfabeto «pastiglia» e' piena del colore e il
+   segno dentro e' bianco; con gli altri due e' un velo e il segno e'
+   tinto. E' la differenza che si sta scegliendo. */
+function bollo(nome, tinta, fondo, dim = 22) {
+  const d = DOSI[stato.dose];
+  const pastiglia = stato.icone === 'pastiglia';
+  const sfondo = pastiglia ? tinta : `color-mix(in oklab, ${tinta} ${d.bollo * 100}%, transparent)`;
+  const colSegno = pastiglia ? '#000' : tinta;
+  return `<span class="bollo${pastiglia ? '' : ' tonda'}" style="background:${sfondo}">${
+    segno(nome, dim, colSegno)}</span>`;
+}
+
+function schermo() {
+  const d = DOSI[stato.dose];
+  const vest = (t, f) => `border-color:${d.bordo ? `color-mix(in oklab, ${t} 30%, transparent)` : 'var(--filo)'};` +
+                         `background:${d.fondo ? f : 'var(--vetro)'}`;
+  const T = [['microfono','Parla','voce'],['scontrino','Scontrino','spese'],
+             ['bolletta','Bolletta','finanze'],['calice','Sommelier','vini']];
+  document.getElementById('schermo').innerHTML = `
+    <div class="saluto">
+      <div><span class="ciao">Buongiorno</span><span class="nome">Gaetano</span></div>
+      <div class="conto"><b style="color:${PALETTE.liste}">2</b>cose da comprare</div>
+    </div>
+
+    <div class="riga-parla" style="${vest(PALETTE.home, FONDI.home)}">
+      ${bollo('chat', PALETTE.home, FONDI.home, 21)}
+      <span class="testo">Parla con Jarvis</span>
+      <span class="freccia">›</span>
+    </div>
+
+    <div class="tasti">
+      ${T.map(([ic, et, sez]) => `
+        <span class="tasto" style="${vest(PALETTE[sez], FONDI[sez])}">
+          ${bollo(ic, PALETTE[sez], FONDI[sez], 20)}
+          <span class="et" style="color:${PALETTE[sez]}">${et}</span>
+        </span>`).join('')}
+    </div>
+
+    <div class="carta" style="${vest(PALETTE.finanze, FONDI.finanze)}">
+      ${bollo('borsello', PALETTE.finanze, FONDI.finanze)}
+      <span class="dentro">
+        <span class="occhiello">Soldi in tasca</span>
+        <span class="cifra">€ 184,50</span>
+      </span>
+    </div>
+
+    <div class="carta" style="${vest(PALETTE.liste, FONDI.liste)}">
+      ${bollo('carrello', PALETTE.liste, FONDI.liste)}
+      <span class="dentro">
+        <span class="occhiello">Da comprare e scorte</span>
+        <span class="cifra">2 cose da comprare</span>
+        <span class="sotto" style="color:var(--allarme)">1 prodotto agli sgoccioli</span>
+      </span>
+    </div>`;
+}
+
+function manopole() {
+  const fai = (dove, voci, chiave, notaId) => {
+    const c = document.getElementById(dove);
+    c.innerHTML = '';
+    for (const [id, v] of Object.entries(voci)) {
+      const b = document.createElement('button');
+      b.className = 'bot';
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(stato[chiave] === id));
+      b.textContent = v.nome;
+      b.onclick = () => { stato[chiave] = id; salva(); tutto(); };
+      c.appendChild(b);
+    }
+    document.getElementById(notaId).textContent = voci[stato[chiave]].nota;
+  };
+  fai('sc-icone', ALFABETI, 'icone', 'nota-icone');
+  fai('sc-colore', DOSI, 'dose', 'nota-colore');
+}
+
+function tavolozza() {
+  const t = document.getElementById('tavolozza');
+  t.innerHTML = Object.keys(PALETTE).map(n => `
+    <div class="tinta">
+      <div class="nome">${n}</div>
+      <div class="coppia">
+        <span class="quad" style="background:${VECCHI[n] || '#555'}"></span>
+        <span class="fre">→</span>
+        <span class="quad" style="background:${PALETTE[n]}"></span>
+        <span style="margin-left:.15rem">${PALETTE[n]}</span>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('copia').onclick = async () => {
+  const e = document.getElementById('esito');
+  const t = `Home, base 3: icone «${ALFABETI[stato.icone].nome.toLowerCase()}», colore «${
+    DOSI[stato.dose].nome.toLowerCase()}», tinte di sezione riportate tutte a L 0,80 e C 0,13.`;
+  try { await navigator.clipboard.writeText(t); e.textContent = '✓ Copiato: ' + t; }
+  catch (err) { e.textContent = t; }
+};
+
+function tutto(){ manopole(); schermo(); }
+function via(d){
+  if (d && d.icone) stato = d;
+  else { try { const g = localStorage.getItem(CHIAVE); if (g) stato = JSON.parse(g); } catch(e){} }
+  tutto(); tavolozza();
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(via); else via(null);
+</script>
+</body>
+</html>
