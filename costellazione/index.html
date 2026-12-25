@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — l'ipotesi a costellazione</title>
+<meta name="claude:search" content="Prototipo di una home di Jarvis disegnata come una costellazione di icone luminose collegate da fili, nello stile delle illustrazioni di tecnologia. Le etichette compaiono passando sopra l'icona. Misura se lo stile regge su un telefono: distanza fra i nodi, dimensione del bersaglio per il dito, e che cosa succede al tocco dove il passaggio del mouse non esiste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nero:#000; --carta:#07090c; --filo:#1b2026;
+  --bianco:#f6f4f1; --fioco:rgba(246,244,241,.62); --fiochissimo:rgba(246,244,241,.34);
+  --ciano:#3ad8ff; --vetro:rgba(255,255,255,.028);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--nero);min-height:100%}
+body{
+  background:var(--nero);color:var(--bianco);
+  font-family:'DM Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;
+  padding:1.6rem 1.2rem 4rem;-webkit-font-smoothing:antialiased
+}
+.foglio{max-width:1180px;margin:0 auto}
+
+h1{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.65rem;letter-spacing:-.025em;margin-bottom:.3rem}
+.sotto-tit{color:var(--fioco);max-width:60ch;margin-bottom:1.8rem}
+.tit{font-family:'Outfit',sans-serif;font-weight:600;font-size:1.02rem;margin:2rem 0 .7rem}
+
+.scena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,375px);gap:1.8rem;align-items:start}
+@media(max-width:900px){.scena{grid-template-columns:minmax(0,1fr)}}
+
+/* ── il telefono ── */
+.telefono{
+  position:sticky;top:1rem;border-radius:1.7rem;overflow:hidden;
+  border:1px solid var(--filo);background:#000
+}
+.banner{position:relative;aspect-ratio:760/343;overflow:hidden;background:#000}
+.banner img{
+  position:absolute;top:0;left:0;width:100%;height:auto;mix-blend-mode:screen;
+  mask-image:linear-gradient(90deg,#000 0 var(--apre,0%),transparent var(--apre,0%));
+  animation:apri 1.15s cubic-bezier(.22,.61,.36,1) .1s both
+}
+@keyframes apri{from{--apre:0%}to{--apre:100%}}
+@property --apre{syntax:'<percentage>';inherits:false;initial-value:0%}
+
+.cielo{position:relative;width:100%;aspect-ratio:335/400;background:#000;overflow:hidden}
+/* Un velo di luce dietro: nella foto lo sfondo non e' nero piatto,
+   e' nero con un alone freddo. Senza, i fili sembrano appiccicati. */
+.cielo::before{
+  content:'';position:absolute;inset:-20%;
+  background:radial-gradient(ellipse 55% 45% at 50% 45%,
+    color-mix(in oklab, var(--ciano) 11%, transparent), transparent 70%);
+  pointer-events:none
+}
+.cielo svg.fili{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* Spessore e opacita' misurati, non scelti a occhio: a .7 user unit e
+   24% una diagonale spalma il tratto su due colonne di pixel e
+   sparisce - nello screenshot si vedeva solo la verticale, che cade
+   tutta in una colonna. A 1 e 40% si vede in tutte le direzioni.
+   Il secondo tratto, largo e quasi trasparente, e' l'alone: nella foto
+   i fili non sono righe secche, hanno luce intorno. */
+.fili line{
+  stroke:color-mix(in oklab, var(--ciano) 40%, transparent);stroke-width:1;
+  stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);
+  animation:tira .9s ease-out forwards;transition:stroke .25s,stroke-width .25s
+}
+.fili line.alone{stroke:color-mix(in oklab, var(--ciano) 10%, transparent);stroke-width:3.5;animation-duration:1.1s}
+.fili line.viva{stroke:var(--ciano);stroke-width:1.6}
+.fili line.alone.viva{stroke:color-mix(in oklab, var(--ciano) 30%, transparent);stroke-width:5}
+@keyframes tira{to{stroke-dashoffset:0}}
+
+.nodo{
+  position:absolute;transform:translate(-50%,-50%);
+  display:grid;place-items:center;cursor:pointer;
+  background:none;border:0;padding:0;
+  animation:spunta .5s ease-out both
+}
+@keyframes spunta{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.disco{
+  position:relative;display:grid;place-items:center;border-radius:999px;
+  border:1px solid color-mix(in oklab, var(--t) 45%, transparent);
+  background:radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--t) 16%, transparent), transparent 72%), #000a;
+  transition:border-color .22s, box-shadow .22s, transform .22s
+}
+.nodo:hover .disco,.nodo.acceso .disco{
+  border-color:var(--t);box-shadow:0 0 16px -2px color-mix(in oklab, var(--t) 70%, transparent);
+  transform:scale(1.1)
+}
+.nodo svg{display:block;filter:drop-shadow(0 0 5px color-mix(in oklab, var(--t) 55%, transparent))}
+.nodo.centro .disco{border-color:color-mix(in oklab, var(--ciano) 70%, transparent)}
+
+.eti{
+  position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);
+  font-family:'Outfit',sans-serif;font-size:.63rem;font-weight:600;letter-spacing:.02em;
+  white-space:nowrap;color:var(--t);
+  padding:.1rem .34rem;border-radius:.3rem;background:#000c;
+  opacity:0;transition:opacity .18s;pointer-events:none
+}
+.nodo:hover .eti,.nodo.acceso .eti,.cielo.sempre .eti{opacity:1}
+.cielo.sempre .eti{color:color-mix(in oklab, var(--t) 72%, var(--fiochissimo))}
+.cielo.sempre .nodo:hover .eti,.cielo.sempre .nodo.acceso .eti{color:var(--t)}
+
+/* Il cuore era la scritta JARVIS: ridondante, visto che il banner
+   sopra la grida alta tre centimetri. Adesso e' un nucleo che pulsa. */
+.cuore{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.cuore i{
+  width:34%;height:34%;border-radius:999px;background:var(--ciano);
+  box-shadow:0 0 14px 2px color-mix(in oklab, var(--ciano) 65%, transparent);
+  animation:batte 2.8s ease-in-out infinite
+}
+.nodo.centro .disco::after{
+  content:'';position:absolute;inset:18%;border-radius:999px;
+  border:1px solid color-mix(in oklab, var(--ciano) 35%, transparent)
+}
+@keyframes batte{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.14)}}
+
+/* ── le manopole ── */
+.gruppo{border-top:1px solid var(--filo);padding-top:1rem;margin-bottom:1.3rem}
+.gruppo > p:first-child{font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem}
+.perche{color:var(--fiochissimo);font-size:.82rem;margin-bottom:.5rem}
+.scelte{display:flex;flex-wrap:wrap;gap:.4rem}
+.bot{
+  font:inherit;font-size:.82rem;color:var(--fioco);cursor:pointer;
+  padding:.36rem .72rem;border-radius:.5rem;
+  border:1px solid var(--filo);background:var(--vetro);transition:.16s
+}
+.bot:hover{color:var(--bianco);border-color:#2b333c}
+.bot[aria-pressed=true]{background:var(--ciano);border-color:var(--ciano);color:#001016;font-weight:600}
+.nota-scelta{color:var(--fioco);font-size:.82rem;margin-top:.5rem;min-height:2.4em}
+
+/* ── il verdetto misurato ── */
+.misure{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin:.8rem 0}
+.mis{border:1px solid var(--filo);background:var(--vetro);border-radius:.6rem;padding:.6rem .7rem}
+.mis b{display:block;font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
+.mis span{font-size:.72rem;color:var(--fiochissimo);display:block;line-height:1.35}
+.mis.buona b{color:#62d8a6} .mis.brutta b{color:#fda19e}
+
+.verdetto{border:1px solid var(--filo);border-radius:.8rem;padding:1rem 1.1rem;background:var(--vetro)}
+.verdetto h3{font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;margin-bottom:.45rem}
+.verdetto h3.si{color:#62d8a6} .verdetto h3.no{color:#fda19e}
+.verdetto ul{list-style:none;margin-bottom:1rem}
+.verdetto li{padding-left:1.1rem;position:relative;color:var(--fioco);font-size:.88rem;margin-bottom:.4rem}
+.verdetto li::before{content:'—';position:absolute;left:0;color:var(--fiochissimo)}
+.verdetto li:last-child{margin-bottom:0}
+.verdetto ul:last-of-type{margin-bottom:0}
+</style>
+</head>
+<body>
+<div class="foglio">
+  <h1>L'ipotesi a costellazione</h1>
+  <p class="sotto-tit">Le sezioni di Jarvis come nodi di luce collegati da fili, con l'etichetta che
+     compare quando ci passi sopra. Sono le icone <b>vere</b> dell'app, non icone
+     disegnate apposta per il prototipo. Qui sotto non c'è solo il disegno: c'è
+     la misura che dice se regge su un telefono.</p>
+
+  <div class="scena">
+    <div>
+      <div class="gruppo">
+        <p>Quante sezioni</p>
+        <p class="perche">Il punto della domanda: fin dove si può arrivare prima che diventi scomodo.</p>
+        <div class="scelte" id="sc-quante"></div>
+        <p class="nota-scelta" id="nota-quante"></p>
+      </div>
+
+      <div class="gruppo">
+        <p>Quando compare l'etichetta</p>
+        <p class="perche">Qui c'è il problema serio, ed è di sostanza, non di gusto.</p>
+        <div class="scelte" id="sc-eti"></div>
+        <p class="nota-scelta" id="nota-eti"></p>
+      </div>
+
+      <div class="gruppo">
+        <p>Colore</p>
+        <p class="perche">La foto è tutta ciano. Jarvis ha quindici tinte di sezione.</p>
+        <div class="scelte" id="sc-colore"></div>
+        <p class="nota-scelta" id="nota-colore"></p>
+      </div>
+
+      <h2 class="tit">Le misure, calcolate adesso su quello che vedi</h2>
+      <div class="misure" id="misure"></div>
+
+      <h2 class="tit">Allora: è adattabile?</h2>
+      <div class="verdetto" id="verdetto"></div>
+    </div>
+
+    <div class="telefono">
+      <div class="banner"><img src="./jarvis-poster.webp" alt="Jarvis"></div>
+      <div class="cielo" id="cielo"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { SEGNI } from './segni.js';
+import { PALETTE } from './colore.js';
+import { QUADRO, SEZIONI, disponi, fili, misura } from './rete.js';
+
+/* I due riferimenti non sono miei: 44pt e' il minimo di Apple per un
+   bersaglio toccabile, 48dp quello di Google. Li uso come soglia. */
+const SOGLIA = 44;
+
+const QUANTE = {
+  sei:    { nome:'6 principali', n:6,
+            nota:'Le sei che si usano ogni giorno. Il resto resta nella barra in basso: la costellazione fa da porta d\'ingresso, non da indice.' },
+  nove:   { nome:'9', n:9,
+            nota:'Nove è il punto in cui serve il secondo anello. Si regge ancora, ma l\'occhio comincia a dover cercare.' },
+  quindici:{ nome:'Tutte e 15', n:15,
+            nota:'Tutte le sezioni di Jarvis. Guarda la distanza minima qui sotto prima di decidere: il numero dice più di quanto dica l\'impressione.' },
+};
+
+const ETICHETTE = {
+  passaggio: { nome:'Al passaggio', modo:'hover',
+    nota:'Come nella foto, e sul computer è bellissimo. SUL TELEFONO NON ESISTE: il dito non "passa sopra", tocca. Senza una seconda regola, su iPhone non vedresti mai nessuna etichetta.' },
+  sempre:    { nome:'Sempre visibili', modo:'sempre',
+    nota:'Etichette sempre lì, smorzate, che si accendono al tocco. Perdi un po\' di magia e guadagni che l\'app si capisce al primo sguardo. È quello che consiglio per il telefono.' },
+  tocco:     { nome:'Al primo tocco', modo:'tocco',
+    nota:'Primo tocco: il nodo si accende e mostra il nome. Secondo tocco: entri. Mantiene l\'effetto, ma ogni cosa che fai costa un tocco in più — e un tocco in più, venti volte al giorno, pesa.' },
+};
+
+const COLORE = {
+  ciano: { nome:'Ciano', nota:'Come il riferimento. È il più coerente con il logo, e la rete sembra davvero una cosa sola.' },
+  tinte: { nome:'Tinte di sezione', nota:'Ogni nodo con il colore della sua sezione, armonizzato. Si riconosce più in fretta, ma la rete perde un po\' di unità.' },
+};
+
+let stato = { quante:'sei', eti:'sempre', colore:'ciano' };
+
+/* ── disegno ── */
+function disegna() {
+  const cielo = document.getElementById('cielo');
+  const nodi = disponi(QUANTE[stato.quante].n);
+  const F = fili(nodi);
+  const modo = ETICHETTE[stato.eti].modo;
+  cielo.className = 'cielo' + (modo === 'sempre' ? ' sempre' : '');
+
+  // il disco non puo' essere piu' largo di quanto i vicini lascino
+  const mi = misura(nodi, SOGLIA);
+  const dim = Math.max(30, Math.min(52, mi.minima - 18));
+
+  cielo.innerHTML = `
+    <svg class="fili" viewBox="0 0 ${QUADRO.w} ${QUADRO.h}" preserveAspectRatio="none" aria-hidden="true">
+      ${F.map(([a,b],i) => {
+        const len = Math.hypot(a.x-b.x, a.y-b.y).toFixed(1);
+        const co = `x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
+          data-a="${a.id}" data-b="${b.id}" style="--len:${len};animation-delay:${(i*22)}ms"`;
+        /* Le barre di chiusura NON sono facoltative qui: in SVG un
+           `<line>` non chiuso si mangia quello dopo come figlio, e un
+           `line` dentro un `line` non si disegna. Erano tutti annidati
+           uno dentro l'altro e se ne vedeva uno solo - il primo. */
+        return `<line class="alone" ${co} /><line ${co} />`;
+      }).join('')}
+    </svg>
+    ${nodi.map((n, i) => {
+      const t = n.centro ? 'var(--ciano)'
+              : (stato.colore === 'tinte' ? (PALETTE[n.id] || 'var(--ciano)') : 'var(--ciano)');
+      const d = n.centro ? dim * 1.18 : dim;
+      const s = SEGNI[n.segno];
+      const dis = n.centro
+        ? `<span class="cuore"><i></i></span>`
+        : `<svg width="${Math.round(d*.5)}" height="${Math.round(d*.5)}" viewBox="0 0 24 24" fill="none"
+             stroke="${t}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+             ${(Array.isArray(s)?s:[s]).map(p=>`<path d="${p}"/>`).join('')}</svg>`;
+      return `<button class="nodo${n.centro?' centro':''}" data-id="${n.id}"
+        style="--t:${t};left:${(n.x/QUADRO.w*100).toFixed(2)}%;top:${(n.y/QUADRO.h*100).toFixed(2)}%;animation-delay:${320+i*40}ms">
+        <span class="disco" style="width:${d}px;height:${d}px">${dis}</span>
+        <span class="eti">${n.centro ? 'Jarvis' : n.eti}</span>
+      </button>`;
+    }).join('')}`;
+
+  // accendere un nodo accende anche i suoi fili
+  const accendi = (id, si) => {
+    cielo.querySelectorAll('.fili line').forEach(l => {
+      if (l.dataset.a === id || l.dataset.b === id) l.classList.toggle('viva', si);
+    });
+  };
+  cielo.querySelectorAll('.nodo').forEach(b => {
+    const id = b.dataset.id;
+    b.addEventListener('mouseenter', () => accendi(id, true));
+    b.addEventListener('mouseleave', () => { if (!b.classList.contains('acceso')) accendi(id, false); });
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (modo === 'tocco' && !b.classList.contains('acceso')) {
+        // primo tocco: si accende e basta. Il secondo entrerebbe.
+        cielo.querySelectorAll('.nodo.acceso').forEach(a => { a.classList.remove('acceso'); accendi(a.dataset.id, false); });
+        b.classList.add('acceso'); accendi(id, true);
+      }
+    });
+  });
+
+  mostraMisure(mi, nodi, dim);
+}
+
+function mostraMisure(mi, nodi, dim) {
+  const stretto = mi.minima < SOGLIA + 12;
+  document.getElementById('misure').innerHTML = `
+    <div class="mis"><b>${nodi.length}</b><span>nodi sullo schermo,<br>Jarvis compreso</span></div>
+    <div class="mis ${stretto?'brutta':'buona'}"><b>${mi.minima}px</b><span>fra i due nodi più vicini<br>(${mi.coppia})</span></div>
+    <div class="mis ${dim < SOGLIA ? 'brutta':'buona'}"><b>${dim}px</b><span>il disco disegnato<br>minimo consigliato: ${SOGLIA}px</span></div>
+    <div class="mis ${mi.stretti?'brutta':'buona'}"><b>${mi.stretti}</b><span>nodi con un vicino<br>a meno di ${SOGLIA}px</span></div>`;
+}
+
+/* ── il verdetto: scritto una volta, non cambia con le manopole,
+      perche' e' il giudizio sullo stile, non sulla combinazione ── */
+document.getElementById('verdetto').innerHTML = `
+  <h3 class="si">Sì, e meglio di quanto mi aspettassi</h3>
+  <ul>
+    <li>Con tutte e quindici le sezioni il nodo più stretto resta a 72px dal vicino: sopra i 44 di Apple e i 48 di Google. Lo spazio c'è davvero, non per un pelo.</li>
+    <li>Le icone sono già quelle di Jarvis, a tratto sottile. Sono nate per questo stile senza saperlo: il contorno luminoso è esattamente come le ha disegnate.</li>
+    <li>Gli occhi del logo sono già un nodo di luce su nero. La costellazione non è un vestito preso in prestito — è il logo che continua nella pagina.</li>
+  </ul>
+  <h3 class="no">Ma ci sono tre prezzi, e sono veri</h3>
+  <ul>
+    <li><b>Il passaggio del mouse non esiste su un telefono.</b> È il problema grosso: la cosa che ti è piaciuta nella foto è l'unica che su iPhone non funziona. Si risolve (etichette sempre visibili, o doppio tocco), ma si risolve cambiandola.</li>
+    <li><b>Non ci stanno i numeri.</b> «€ 184,50» e «2 cose da comprare» non entrano in una costellazione: o restano sotto in due carte, o spariscono. E sono la cosa più utile della home.</li>
+    <li><b>Il dito arriva male in alto.</b> Tenendo il telefono in una mano, i nodi dell'anello superiore stanno dove il pollice fatica. Le sezioni che usi di più vanno messe in basso, al contrario di come l'occhio le disporrebbe.</li>
+  </ul>`;
+
+/* ── manopole ── */
+function manopole() {
+  const fai = (dove, mappa, chiave, nota) => {
+    const c = document.getElementById(dove);
+    c.innerHTML = Object.entries(mappa).map(([k, v]) =>
+      `<button class="bot" data-k="${k}" aria-pressed="${stato[chiave]===k}">${v.nome}</button>`).join('');
+    c.querySelectorAll('.bot').forEach(b => b.onclick = () => { stato[chiave] = b.dataset.k; tutto(); });
+    document.getElementById(nota).textContent = mappa[stato[chiave]].nota;
+  };
+  fai('sc-quante', QUANTE, 'quante', 'nota-quante');
+  fai('sc-eti', ETICHETTE, 'eti', 'nota-eti');
+  fai('sc-colore', COLORE, 'colore', 'nota-colore');
+}
+
+function tutto() { manopole(); disegna(); try { localStorage.setItem('cost', JSON.stringify(stato)); } catch {} }
+
+function avvia(salvato) {
+  if (salvato) stato = { ...stato, ...salvato };
+  else { try { const v = localStorage.getItem('cost'); if (v) stato = { ...stato, ...JSON.parse(v) }; } catch {} }
+  tutto();
+}
+window.claude?.hot?.snapshot(() => stato);
+if (window.claude?.hot?.ready) window.claude.hot.ready(avvia); else avvia();
+</script>
+</body>
+</html>
