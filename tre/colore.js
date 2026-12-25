@@ -59,6 +59,25 @@ export const PALETTE = {
   ...NEUTRI,
 };
 
+/* ── La stessa tavolozza, sobria ──
+ *
+ * «Meno cartoon» non e' un'impressione vaga: e' meno CROMA. A C 0,13 i
+ * colori sono caramelle; a C 0,065 - la meta' esatta - la tinta si
+ * riconosce ancora ma il colore smette di gridare, e quello che si
+ * vede prima e' la forma, non la macchia.
+ *
+ * La luminosita' invece SALE (0,86): meno saturo e piu' chiaro resta
+ * leggibile sul nero, mentre meno saturo e scuro sarebbe solo fango.
+ */
+export const SOBRIA = {
+  ...Object.fromEntries(Object.entries(TINTE).map(([n, h]) => [n, oklchHex(0.86, 0.065, h)])),
+  diario: '#c3c8cf',
+};
+export const FONDI_SOBRI = {
+  ...Object.fromEntries(Object.entries(TINTE).map(([n, h]) => [n, oklchHex(0.26, 0.022, h)])),
+  diario: '#1e2024',
+};
+
 /* Gli stessi colori molto piu' scuri: servono per i fondi delle
    pastiglie, dove un colore pieno su nero accecherebbe. */
 export const FONDI = {

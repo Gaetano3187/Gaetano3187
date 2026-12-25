@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Rifinitura della schermata Home di un'app domestica chiamata Jarvis, su fondo nero: un telefono di esempio con banner animato, saluto, tasti e riquadri, e due file di interruttori per provare dal vivo tre alfabeti di icone (pieno, contorno, pastiglia) e tre quantita' di colore. Include il confronto fra le quindici tinte di sezione prima e dopo averle portate alla stessa luminosita'. Somiglia a un pannello di un design system o a uno strumento di scelta tipografica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Audiowide&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@500;600;700&family=DM+Sans:wght@400;500;700&family=Audiowide&display=swap" rel="stylesheet">
 <style>
 :root{
   --nero:#000; --vetro:rgba(255,255,255,.05); --filo:rgba(255,255,255,.11);
@@ -34,8 +34,15 @@ h1{
 }
 .tit::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--filo),transparent)}
 
-.scena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:1.6rem;align-items:start}
-@media(max-width:800px){.scena{grid-template-columns:minmax(0,1fr)}}
+.scena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:1.6rem;align-items:start}
+@media(max-width:1000px){.scena{grid-template-columns:minmax(0,1fr)}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;position:sticky;top:1rem}
+@media(max-width:560px){.duo{grid-template-columns:1fr}}
+.col-tel > .capo{
+  display:flex;align-items:baseline;gap:.45rem;margin-bottom:.4rem;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:.9rem
+}
+.col-tel > .capo span{font-size:.72rem;color:var(--fiochissimo);font-weight:400}
 
 /* ── le manopole ── */
 .gruppo{margin-bottom:1.3rem}
@@ -53,8 +60,7 @@ h1{
 
 /* ── il telefono ── */
 .telefono{
-  border-radius:1.6rem;overflow:hidden;border:1px solid var(--filo);background:#000;
-  position:sticky;top:1rem
+  border-radius:1.6rem;overflow:hidden;border:1px solid var(--filo);background:#000
 }
 .banner{position:relative;aspect-ratio:760/343;overflow:hidden;background:#000}
 .banner img{
@@ -79,12 +85,12 @@ h1{
 .saluto{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.85rem}
 .saluto .ciao{font-size:.82rem;color:var(--fioco)}
 .saluto .nome{
-  font-family:'Outfit',sans-serif;font-weight:600;letter-spacing:-.02em;
+  font-family:var(--tit);font-weight:var(--peso);letter-spacing:var(--trac);
   font-size:1.38rem;line-height:1.1;display:block;color:var(--bianco)
 }
 .saluto .conto{font-size:.74rem;text-align:right;color:var(--fioco);flex:0 0 auto}
 .saluto .conto b{
-  display:block;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:-.02em
+  display:block;font-family:var(--tit);font-weight:700;font-size:1.1rem;letter-spacing:var(--trac)
 }
 
 .riga-parla{
@@ -93,22 +99,23 @@ h1{
   font:inherit;color:inherit
 }
 .riga-parla .testo{
-  flex:1;min-width:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:.96rem;color:var(--bianco)
+  flex:1;min-width:0;font-family:var(--tit);font-weight:var(--peso);font-size:.96rem;color:var(--bianco)
 }
 .riga-parla .freccia{color:var(--fiochissimo);font-size:1rem}
 
 .tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:.42rem;margin-bottom:.85rem}
 .tasto{padding:.6rem .2rem .5rem;text-align:center;border-radius:var(--r);border:1px solid}
 .tasto .et{
-  font-family:'Outfit',sans-serif;font-size:.63rem;font-weight:600;display:block;margin-top:.28rem
+  font-family:var(--tit);font-size:.63rem;font-weight:var(--peso);display:block;margin-top:.28rem
 }
 .bollo{
-  width:2.5rem;height:2.5rem;border-radius:.85rem;display:grid;place-items:center;flex:0 0 auto
+  width:2.5rem;height:2.5rem;border-radius:var(--rb);display:grid;place-items:center;flex:0 0 auto
 }
 /* Il centraggio vale SOLO dentro i tasti quadrati: in una riga in
    orizzontale `margin:0 auto` spingeva icona e testo verso destra. */
 .tasto .bollo{margin:0 auto}
 .bollo.tonda{border-radius:999px}
+.telefono{--tit:'Outfit',sans-serif;--peso:600;--trac:-.02em;--r:1.35rem;--rb:.85rem}
 
 .carta{
   padding:.7rem .8rem;margin-bottom:.5rem;border-radius:var(--r);border:1px solid;
@@ -119,7 +126,7 @@ h1{
   display:block;font-size:.59rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);font-weight:700
 }
 .carta .cifra{
-  font-family:'Outfit',sans-serif;font-weight:600;letter-spacing:-.02em;
+  font-family:var(--tit);font-weight:var(--peso);letter-spacing:var(--trac);
   font-size:1.26rem;line-height:1.2;display:block;color:var(--bianco)
 }
 .carta .sotto{font-size:.74rem}
@@ -195,9 +202,21 @@ h1{
       </p>
     </div>
 
-    <div class="telefono">
-      <div class="banner"><img src="./jarvis-poster.webp" alt="Jarvis"><span class="lama"></span></div>
-      <div class="schermo" id="schermo"></div>
+    <div class="duo">
+      <div class="col-tel">
+        <p class="capo">Morbido <span>come l'hai visto</span></p>
+        <div class="telefono" id="tel-morbido">
+          <div class="banner"><img src="./jarvis-poster.webp" alt="Jarvis"><span class="lama"></span></div>
+          <div class="schermo" id="schermo-morbido"></div>
+        </div>
+      </div>
+      <div class="col-tel">
+        <p class="capo">Sobrio <span>meno cartoon</span></p>
+        <div class="telefono" id="tel-sobrio">
+          <div class="banner"><img src="./jarvis-poster.webp" alt="Jarvis"><span class="lama"></span></div>
+          <div class="schermo" id="schermo-sobrio"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -211,7 +230,7 @@ h1{
 </div>
 
 <script type="module">
-import { PALETTE, FONDI, VECCHI } from './colore.js';
+import { PALETTE, FONDI, SOBRIA, FONDI_SOBRI, VECCHI } from './colore.js';
 import { ALFABETI } from './alfabeti.js';
 
 const DOSI = {
@@ -223,6 +242,23 @@ const DOSI = {
            fondo:true,  bordo:true,  bollo:.26 },
 };
 
+/* I DUE TONI, e cosa li separa davvero.
+ *
+ * «Cartoon» non e' un'impressione: sono quattro cose insieme, e sul
+ * sobrio le tocco tutte e quattro.
+ *   1. la saturazione delle tinte, dimezzata (C 0,13 → 0,065)
+ *   2. gli angoli, da 1,35rem a 0,7rem (e le targhette da .85 a .5)
+ *   3. le icone, da massa piena a tratto sottile
+ *   4. il carattere dei titoli: Outfit ha le pance tonde del geometrico,
+ *      Manrope le stesse proporzioni ma le spalle piu' dritte
+ */
+const TONI = {
+  morbido: { pal:PALETTE, fondi:FONDI,       tit:"'Outfit',sans-serif",
+             peso:600, trac:'-.02em', r:'1.35rem', rb:'.85rem', tratto:2,   piene:true  },
+  sobrio:  { pal:SOBRIA,  fondi:FONDI_SOBRI, tit:"'Manrope',sans-serif",
+             peso:600, trac:'-.015em', r:'.7rem',  rb:'.5rem',  tratto:1.6, piene:false },
+};
+
 let stato = { icone:'pastiglia', dose:'giusto' };
 const CHIAVE = 'jarvis.base3.v1';
 const salva = () => {
@@ -230,12 +266,18 @@ const salva = () => {
   window.claude?.hot?.snapshot?.(() => stato);
 };
 
-function segno(nome, dim, colore) {
+function segno(T, nome, dim, colore) {
   const a = ALFABETI[stato.icone];
   const d = a.segni[nome];
-  if (stato.icone === 'contorno') {
+  /* Sul tono sobrio il segno e' SEMPRE a tratto, qualunque alfabeto sia
+     scelto: la massa piena e' meta' del cartoon, e lasciarla li'
+     renderebbe la variante una finta variante. Il contorno del pieno
+     e' lo stesso disegno percorso, quindi resta riconoscibile. */
+  const aTratto = stato.icone === 'contorno' || !T.piene;
+  if (aTratto) {
+    const usa = stato.icone === 'contorno' ? d : ALFABETI.contorno.segni[nome];
     return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" fill="none" stroke="${colore}"
-      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+      stroke-width="${T.tratto}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${usa}"/></svg>`;
   }
   return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${colore}"/></svg>`;
 }
@@ -243,55 +285,63 @@ function segno(nome, dim, colore) {
 /* La targhetta: con l'alfabeto «pastiglia» e' piena del colore e il
    segno dentro e' bianco; con gli altri due e' un velo e il segno e'
    tinto. E' la differenza che si sta scegliendo. */
-function bollo(nome, tinta, fondo, dim = 22) {
+function bollo(T, nome, tinta, fondo, dim = 22) {
   const d = DOSI[stato.dose];
-  const pastiglia = stato.icone === 'pastiglia';
-  const sfondo = pastiglia ? tinta : `color-mix(in oklab, ${tinta} ${d.bollo * 100}%, transparent)`;
-  const colSegno = pastiglia ? '#000' : tinta;
-  return `<span class="bollo${pastiglia ? '' : ' tonda'}" style="background:${sfondo}">${
-    segno(nome, dim, colSegno)}</span>`;
+  /* La targhetta piena del colore e' l'altra meta' del cartoon: sul
+     sobrio diventa un velo, e il segno torna tinto. */
+  const piena = stato.icone === 'pastiglia' && T.piene;
+  const sfondo = piena ? tinta : `color-mix(in oklab, ${tinta} ${d.bollo * 100}%, transparent)`;
+  const colSegno = piena ? '#000' : tinta;
+  return `<span class="bollo${piena || !T.piene ? '' : ' tonda'}" style="background:${sfondo}">${
+    segno(T, nome, dim, colSegno)}</span>`;
 }
 
-function schermo() {
+function schermo(chiave) {
+  const T = TONI[chiave];
+  const P = T.pal, F = T.fondi;
   const d = DOSI[stato.dose];
   const vest = (t, f) => `border-color:${d.bordo ? `color-mix(in oklab, ${t} 30%, transparent)` : 'var(--filo)'};` +
                          `background:${d.fondo ? f : 'var(--vetro)'}`;
-  const T = [['microfono','Parla','voce'],['scontrino','Scontrino','spese'],
-             ['bolletta','Bolletta','finanze'],['calice','Sommelier','vini']];
-  document.getElementById('schermo').innerHTML = `
+  const TASTI = [['microfono','Parla','voce'],['scontrino','Scontrino','spese'],
+                 ['bolletta','Bolletta','finanze'],['calice','Sommelier','vini']];
+
+  const tel = document.getElementById('tel-' + chiave);
+  tel.style.cssText = `--tit:${T.tit};--peso:${T.peso};--trac:${T.trac};--r:${T.r};--rb:${T.rb}`;
+
+  document.getElementById('schermo-' + chiave).innerHTML = `
     <div class="saluto">
       <div><span class="ciao">Buongiorno</span><span class="nome">Gaetano</span></div>
-      <div class="conto"><b style="color:${PALETTE.liste}">2</b>cose da comprare</div>
+      <div class="conto"><b style="color:${P.liste}">2</b>cose da comprare</div>
     </div>
 
-    <div class="riga-parla" style="${vest(PALETTE.home, FONDI.home)}">
-      ${bollo('chat', PALETTE.home, FONDI.home, 21)}
+    <div class="riga-parla" style="${vest(P.home, F.home)}">
+      ${bollo(T, 'chat', P.home, F.home, 21)}
       <span class="testo">Parla con Jarvis</span>
       <span class="freccia">›</span>
     </div>
 
     <div class="tasti">
-      ${T.map(([ic, et, sez]) => `
-        <span class="tasto" style="${vest(PALETTE[sez], FONDI[sez])}">
-          ${bollo(ic, PALETTE[sez], FONDI[sez], 20)}
-          <span class="et" style="color:${PALETTE[sez]}">${et}</span>
+      ${TASTI.map(([ic, et, sez]) => `
+        <span class="tasto" style="${vest(P[sez], F[sez])}">
+          ${bollo(T, ic, P[sez], F[sez], 20)}
+          <span class="et" style="color:${P[sez]}">${et}</span>
         </span>`).join('')}
     </div>
 
-    <div class="carta" style="${vest(PALETTE.finanze, FONDI.finanze)}">
-      ${bollo('borsello', PALETTE.finanze, FONDI.finanze)}
+    <div class="carta" style="${vest(P.finanze, F.finanze)}">
+      ${bollo(T, 'borsello', P.finanze, F.finanze)}
       <span class="dentro">
         <span class="occhiello">Soldi in tasca</span>
         <span class="cifra">€ 184,50</span>
       </span>
     </div>
 
-    <div class="carta" style="${vest(PALETTE.liste, FONDI.liste)}">
-      ${bollo('carrello', PALETTE.liste, FONDI.liste)}
+    <div class="carta" style="${vest(P.liste, F.liste)}">
+      ${bollo(T, 'carrello', P.liste, F.liste)}
       <span class="dentro">
         <span class="occhiello">Da comprare e scorte</span>
         <span class="cifra">2 cose da comprare</span>
-        <span class="sotto" style="color:var(--allarme)">1 prodotto agli sgoccioli</span>
+        <span class="sotto" style="color:${T.pal.spese}">1 prodotto agli sgoccioli</span>
       </span>
     </div>`;
 }
@@ -337,7 +387,7 @@ document.getElementById('copia').onclick = async () => {
   catch (err) { e.textContent = t; }
 };
 
-function tutto(){ manopole(); schermo(); }
+function tutto(){ manopole(); schermo('morbido'); schermo('sobrio'); }
 function via(d){
   if (d && d.icone) stato = d;
   else { try { const g = localStorage.getItem(CHIAVE); if (g) stato = JSON.parse(g); } catch(e){} }
