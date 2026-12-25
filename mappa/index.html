@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — la mappa dell'interfaccia</title>
+<meta name="claude:search" content="Mappa cliccabile dell'interfaccia dell'app domestica Jarvis: diciassette pagine, ognuna disegnata come e' davvero, con le sue parti cliccabili (pastiglia con icona, titolo, sottotitolo, tasti azione, riquadri, righe, barra di navigazione). Si clicca la parte da sistemare, si aggiunge una nota e si copia l'elenco. Fondo petrolio scuro, titoli nel carattere squadrato del marchio, aloni colorati. Somiglia a una scheda di anatomia o a un pannello di controllo di un design system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Nunito:wght@400;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo900:#07201f; --fondo800:#0b2b31; --fondo700:#113a42; --fondo600:#174a53;
+  --crema:#fff6ec; --menta:#7fe3d4; --pesca:#ffa368; --lampone:#ff6b8a;
+  --limone:#ffd166; --salvia:#8fd694; --corallo:#ff7a66;
+  --occhio:#3ad8ff; --nucleo:#9df4ff; --corpo:#288ece;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+/* Lo sfondo sta su html, non su body: con background-attachment:fixed
+   una pagina piu' alta dello schermo resta BIANCA sotto, e si vedeva. */
+html{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(58,216,255,.10), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, rgba(127,227,212,.07), transparent 55%),
+    linear-gradient(170deg, var(--fondo900) 0%, #06191c 55%, #041316 100%) no-repeat;
+  background-color:#041316; min-height:100%;
+}
+body{
+  background:transparent;
+  color:var(--crema); font-family:'Nunito',system-ui,sans-serif;
+  min-height:100vh; line-height:1.5; padding-bottom:4rem;
+}
+.marchio{font-family:'Audiowide',system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+.titoli{font-family:'Poppins',system-ui,sans-serif}
+.guscio{max-width:1120px;margin:0 auto;padding:1.5rem 1rem}
+a{color:var(--menta)}
+
+/* ── intestazione ── */
+.cappello{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem}
+.logo{
+  width:3.5rem;height:3.5rem;flex:0 0 auto;border-radius:1.1rem;display:grid;place-items:center;
+  background:rgba(58,216,255,.14);
+  box-shadow:0 0 0 1px rgba(58,216,255,.28),0 0 22px -2px rgba(58,216,255,.45),0 0 60px -14px rgba(40,142,206,.55);
+}
+h1{
+  font-size:clamp(1.5rem,4.5vw,2.3rem);line-height:1.05;
+  color:var(--nucleo);
+  text-shadow:0 0 18px rgba(58,216,255,.55),0 0 46px rgba(40,142,206,.4);
+}
+.soprattitolo{font-size:.8rem;color:rgba(255,246,236,.5);text-transform:uppercase;letter-spacing:.14em}
+.spiega{color:rgba(255,246,236,.68);font-size:.95rem;max-width:62ch;margin-top:.75rem}
+.spiega strong{color:var(--menta);font-weight:700}
+
+/* ── scelta pagina ── */
+.sezione-tit{
+  font-family:'Poppins',sans-serif;font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;
+  color:rgba(255,246,236,.45);margin:2rem 0 .7rem;display:flex;align-items:center;gap:.6rem
+}
+.sezione-tit::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,246,236,.14),transparent)}
+.pagine{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{
+  font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  border:1px solid rgba(255,246,236,.14);background:rgba(255,246,236,.04);color:rgba(255,246,236,.72);
+  padding:.42rem .8rem;border-radius:999px;display:flex;align-items:center;gap:.45rem;
+  transition:all .16s ease
+}
+.chip:hover{border-color:rgba(255,246,236,.3);color:var(--crema);transform:translateY(-1px)}
+.chip .pallino{width:.55rem;height:.55rem;border-radius:999px;flex:0 0 auto}
+.chip[aria-selected="true"]{color:#07201f;font-weight:700;border-color:transparent}
+.chip .conto{
+  font-size:.68rem;font-weight:700;background:var(--corallo);color:#07201f;
+  border-radius:999px;padding:0 .35rem;min-width:1.05rem;text-align:center
+}
+
+/* ── il disegno della pagina ── */
+.palco{
+  margin-top:1.1rem;border-radius:1.25rem;padding:1rem;
+  background:linear-gradient(180deg,rgba(11,43,49,.9),rgba(7,32,31,.95));
+  border:1px solid rgba(255,246,236,.1);box-shadow:0 16px 40px -12px rgba(0,0,0,.55)
+}
+.telefono{
+  max-width:390px;margin:0 auto;border-radius:1.6rem;overflow:hidden;
+  border:1px solid rgba(255,246,236,.12);background:linear-gradient(170deg,#07201f,#051619);
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.45)
+}
+.schermo{padding:1rem .85rem 0}
+.zona{
+  position:relative;cursor:pointer;border-radius:.9rem;
+  border:1px dashed transparent;transition:all .15s ease;
+  padding:.3rem;margin:-.3rem -.3rem .4rem
+}
+.zona:hover{border-color:rgba(127,227,212,.55);background:rgba(127,227,212,.07)}
+.zona:focus-visible{outline:2px solid var(--menta);outline-offset:2px}
+.zona[data-scelta="1"]{
+  border:1px solid var(--corallo);background:rgba(255,122,102,.12);
+  box-shadow:0 0 0 1px rgba(255,122,102,.3),0 0 18px -4px rgba(255,122,102,.5)
+}
+.zona[data-scelta="1"]::after{
+  content:'✓';position:absolute;top:-.5rem;right:-.5rem;
+  width:1.3rem;height:1.3rem;border-radius:999px;background:var(--corallo);color:#07201f;
+  font-size:.8rem;font-weight:700;display:grid;place-items:center;z-index:2
+}
+.etichetta-zona{
+  /* Invisibile finche' non serve: il FONDO va tolto insieme al testo, se
+     no restano macchie grigie sullo schermo finto. */
+  position:absolute;top:-.55rem;left:.5rem;font-size:.6rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:transparent;background:transparent;
+  padding:0 .3rem;border-radius:.3rem;transition:color .15s;pointer-events:none;white-space:nowrap
+}
+/* La pastiglia e' stretta: la sua etichetta va sotto, e per esteso. */
+.zona[data-parte="insegna"] .etichetta-zona{top:auto;bottom:-.6rem;left:50%;transform:translateX(-50%)}
+.zona:hover .etichetta-zona,.zona[data-scelta="1"] .etichetta-zona{
+  color:var(--menta);background:var(--fondo800)
+}
+.zona[data-scelta="1"] .etichetta-zona{color:var(--corallo)}
+
+/* pezzi finti ma fedeli */
+.testata{display:flex;align-items:center;gap:.8rem}
+.lucina{
+  width:3.4rem;height:3.4rem;flex:0 0 auto;border-radius:1rem;display:grid;place-items:center;
+  font-size:1.3rem
+}
+.occhiello{font-size:.72rem;color:rgba(255,246,236,.55);text-transform:capitalize}
+.titolo-finto{font-family:'Audiowide',sans-serif;font-size:1.32rem;line-height:1.06}
+.sotto-finto{font-size:.78rem;color:rgba(255,246,236,.6);margin-top:.25rem}
+.griglia-azioni{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.azione-finta{
+  border-radius:.85rem;padding:.55rem .3rem;text-align:center;font-size:.6rem;font-weight:700;
+  border:1px solid rgba(255,246,236,.1);background:rgba(255,246,236,.05)
+}
+.azione-finta .ic{display:block;font-size:1.1rem;margin-bottom:.15rem}
+.carta-finta{
+  border-radius:1.1rem;padding:.7rem .8rem;margin-bottom:.5rem;
+  border:1px solid rgba(255,246,236,.1);background:rgba(255,246,236,.045);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)
+}
+.carta-finta h3{font-family:'Poppins',sans-serif;font-size:.8rem;margin-bottom:.4rem}
+.riga-finta{
+  display:flex;justify-content:space-between;align-items:center;font-size:.72rem;
+  padding:.3rem 0;border-top:1px solid rgba(255,246,236,.07);color:rgba(255,246,236,.75)
+}
+.riga-finta:first-of-type{border-top:0}
+.barra-finta{height:.4rem;border-radius:999px;background:rgba(255,246,236,.1);overflow:hidden;margin-top:.3rem}
+.barra-finta span{display:block;height:100%;border-radius:999px}
+.grafico-finto{height:4.5rem;display:flex;align-items:flex-end;gap:.25rem}
+.grafico-finto i{flex:1;border-radius:.2rem .2rem 0 0;display:block}
+.mappa-finta{height:5rem;border-radius:.8rem;background:
+  repeating-linear-gradient(45deg,rgba(255,246,236,.05) 0 8px,transparent 8px 16px),rgba(255,246,236,.04);
+  display:grid;place-items:center;font-size:.7rem;color:rgba(255,246,236,.5)}
+.chat-finta{
+  border-radius:1rem;padding:.6rem;background:rgba(58,216,255,.08);
+  border:1px solid rgba(58,216,255,.22);font-size:.72rem;color:rgba(255,246,236,.8)
+}
+.navbar-finta{
+  display:flex;gap:.15rem;justify-content:space-between;padding:.5rem .4rem;margin-top:.7rem;
+  background:rgba(7,32,31,.92);border-top:1px solid rgba(255,246,236,.1);overflow-x:auto
+}
+.nav-voce{
+  flex:0 0 auto;width:2.1rem;height:2.1rem;border-radius:.65rem;display:grid;place-items:center;
+  font-size:.55rem;font-weight:700;background:rgba(255,246,236,.05);color:rgba(255,246,236,.45)
+}
+
+/* ── note della pagina ── */
+.avvisi{margin-top:.9rem;display:grid;gap:.4rem}
+.avviso{
+  font-size:.82rem;border-radius:.8rem;padding:.55rem .7rem;display:flex;gap:.5rem;align-items:flex-start;
+  background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.25);color:rgba(255,246,236,.85)
+}
+.avviso .seg{color:var(--limone);font-weight:700;flex:0 0 auto}
+
+/* ── il cesto ── */
+.cesto{
+  margin-top:1.4rem;border-radius:1.25rem;padding:1rem;
+  background:rgba(255,122,102,.06);border:1px solid rgba(255,122,102,.22)
+}
+.cesto h2{font-family:'Poppins',sans-serif;font-size:1rem;margin-bottom:.2rem}
+.scelta{
+  background:rgba(7,32,31,.6);border:1px solid rgba(255,246,236,.1);border-radius:.9rem;
+  padding:.6rem .7rem;margin-top:.5rem
+}
+.scelta .capo{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.scelta .dove{font-size:.86rem;font-weight:700}
+.scelta .pag{font-size:.7rem;color:rgba(255,246,236,.5)}
+.scelta textarea{
+  width:100%;margin-top:.45rem;background:rgba(255,246,236,.05);color:var(--crema);
+  border:1px solid rgba(255,246,236,.12);border-radius:.6rem;padding:.4rem .55rem;
+  font-family:'Nunito',sans-serif;font-size:.82rem;resize:vertical;min-height:2.4rem
+}
+.scelta textarea:focus{outline:none;border-color:var(--menta)}
+.via{
+  background:none;border:0;color:rgba(255,246,236,.45);cursor:pointer;font-size:1.1rem;
+  padding:0 .3rem;border-radius:.4rem;flex:0 0 auto
+}
+.via:hover{color:var(--lampone)}
+.tasti{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+button.grosso{
+  font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  border-radius:.8rem;padding:.55rem 1rem;border:1px solid transparent;transition:all .15s
+}
+.primario{background:var(--menta);color:#07201f;box-shadow:0 0 18px -4px rgba(127,227,212,.6)}
+.primario:hover{filter:brightness(1.08)}
+.secondario{background:rgba(255,246,236,.06);color:rgba(255,246,236,.75);border-color:rgba(255,246,236,.15)}
+.secondario:hover{color:var(--crema)}
+.vuoto{color:rgba(255,246,236,.5);font-size:.88rem;margin-top:.5rem}
+.esito{font-size:.82rem;color:var(--menta);margin-top:.5rem;min-height:1.2rem}
+.legenda{font-size:.78rem;color:rgba(255,246,236,.45);margin-top:.6rem}
+@media(max-width:480px){.guscio{padding:1rem .7rem}.griglia-azioni{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="guscio">
+
+  <div class="cappello">
+    <span class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9df4ff" stroke-width="1.6"
+           stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M4 7h16M4 7v10M20 7v10M4 17h16"/><path d="M8 11h2M14 11h2"/><path d="M9 14h6"/>
+      </svg>
+    </span>
+    <div>
+      <p class="soprattitolo">Jarvis</p>
+      <h1 class="marchio">La mappa dell'interfaccia</h1>
+    </div>
+  </div>
+
+  <p class="spiega">
+    Ogni pagina dell'app, disegnata com'è davvero. <strong>Clicca il pezzo da sistemare</strong> —
+    la pastiglia con l'icona, il titolo, i riquadri, la barra in basso — scrivici due parole se vuoti,
+    e alla fine <strong>copia l'elenco e incollamelo</strong>. Ci concentriamo su quello.
+  </p>
+
+  <h2 class="sezione-tit">Le pagine</h2>
+  <div class="pagine" id="pagine" role="tablist"></div>
+
+  <div class="palco">
+    <div class="telefono">
+      <div class="schermo" id="schermo"></div>
+      <div class="navbar-finta zona" id="zona-navbar" data-parte="navbar" tabindex="0" role="button">
+        <span class="etichetta-zona">Barra di navigazione</span>
+      </div>
+    </div>
+    <div class="avvisi" id="avvisi"></div>
+  </div>
+
+  <div class="cesto">
+    <h2 class="titoli">Da sistemare</h2>
+    <p class="pag" style="font-size:.8rem;color:rgba(255,246,236,.55)">
+      Quello che hai scelto, pronto da incollarmi.
+    </p>
+    <div id="elenco"></div>
+    <div class="tasti">
+      <button class="grosso primario" id="copia">Copia l'elenco</button>
+      <button class="grosso secondario" id="svuota">Svuota tutto</button>
+    </div>
+    <p class="esito" id="esito"></p>
+    <p class="legenda">
+      Resta salvato in questo browser: se chiudi e torni, lo ritrovi.
+    </p>
+  </div>
+
+</div>
+
+<script type="module">
+import { PAGINE, PARTI } from './dati.js';
+
+const ICONE = {
+  home:'🏠', liste:'🧾', casa:'🏡', finanze:'💰', entrate:'📈', spese:'📉',
+  scorte:'📦', vestiti:'👕', cene:'🍷', varie:'🎲', vini:'🍇', voce:'🎙️',
+  diario:'📓', negozi:'🏪', mie:'⭐',
+};
+const CHIAVE = 'jarvis.mappa-interfaccia.v1';
+
+let stato = { pagina: 'home', scelte: {} };   // scelte: "slug|parte" -> nota
+
+/* ── memoria del browser, che puo' mancare o esplodere ── */
+function salva() {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) { /* pazienza */ }
+  window.claude?.hot?.snapshot?.(() => stato);
+}
+function carica() {
+  try {
+    const g = localStorage.getItem(CHIAVE);
+    if (g) { const d = JSON.parse(g); if (d && d.scelte) stato = { pagina: d.pagina || 'home', scelte: d.scelte }; }
+  } catch (e) { /* si parte da zero */ }
+}
+
+const pagina = () => PAGINE.find(p => p.slug === stato.pagina) || PAGINE[0];
+const contaDi = (slug) => Object.keys(stato.scelte).filter(k => k.split('|')[0] === slug).length;
+
+/* ── le linguette delle pagine ── */
+function disegnaPagine() {
+  const dove = document.getElementById('pagine');
+  dove.innerHTML = '';
+  for (const p of PAGINE) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(p.slug === stato.pagina));
+    if (p.slug === stato.pagina) b.style.background = p.tinta;
+    const n = contaDi(p.slug);
+    b.innerHTML = `<span class="pallino" style="background:${p.tinta}"></span>${p.nome}` +
+      (p.fuoribarra ? ' <span style="opacity:.55;font-size:.72rem">(fuori barra)</span>' : '') +
+      (n ? `<span class="conto">${n}</span>` : '');
+    b.onclick = () => { stato.pagina = p.slug; salva(); tutto(); };
+    dove.appendChild(b);
+  }
+}
+
+/* ── una zona cliccabile ── */
+function zona(parte, dentro) {
+  const d = document.createElement('div');
+  d.className = 'zona';
+  d.dataset.parte = parte;
+  d.tabIndex = 0;
+  d.setAttribute('role', 'button');
+  const p = PARTI[parte];
+  d.setAttribute('aria-label', `${p.nome}: ${p.dove}`);
+  d.innerHTML = `<span class="etichetta-zona">${p.nome}</span>` + dentro;
+  if (stato.scelte[`${stato.pagina}|${parte}`] !== undefined) d.dataset.scelta = '1';
+  const tocca = () => { gira(parte); };
+  d.onclick = tocca;
+  d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocca(); } };
+  return d;
+}
+
+function gira(parte) {
+  const k = `${stato.pagina}|${parte}`;
+  if (stato.scelte[k] !== undefined) delete stato.scelte[k];
+  else stato.scelte[k] = '';
+  salva();
+  tutto();
+}
+
+/* ── il disegno fedele della pagina ── */
+function disegnaSchermo() {
+  const p = pagina();
+  const s = document.getElementById('schermo');
+  s.innerHTML = '';
+  const ha = (x) => p.parti.includes(x);
+  const tinta = p.testata || p.tinta;
+
+  if (ha('insegna') || ha('titolo')) {
+    const t = document.createElement('div');
+    t.className = 'testata';
+    if (ha('insegna')) {
+      t.appendChild(zona('insegna',
+        `<span class="lucina" style="background:${tinta}22;color:${tinta}">${ICONE[p.icona] || '▫︎'}</span>`));
+    }
+    const col = document.createElement('div');
+    col.style.minWidth = '0';
+    if (ha('occhiello')) col.appendChild(zona('occhiello', `<p class="occhiello">dicembre</p>`));
+    col.appendChild(zona('titolo',
+      `<p class="titolo-finto" style="color:${tinta};text-shadow:0 0 16px ${tinta}66">${p.nome}</p>`));
+    if (ha('sottotitolo')) col.appendChild(zona('sottotitolo',
+      `<p class="sotto-finto">la riga che spiega cosa c'è qui</p>`));
+    t.appendChild(col);
+    s.appendChild(t);
+  }
+
+  if (ha('azioni')) {
+    const g = document.createElement('div');
+    g.style.marginTop = '.8rem';
+    const dentro = ['Parla', 'Scontrino', 'Bolletta', 'Sommelier'].slice(0, Math.max(2, p.azioni))
+      .map((n, i) => `<span class="azione-finta" style="color:${[tinta,'#ffa368','#ff6b8a','#a78bfa'][i % 4]}">
+        <span class="ic">${['🎙️','🧾','⚡','🍷'][i % 4]}</span>${n}</span>`).join('');
+    g.appendChild(zona('azioni', `<div class="griglia-azioni">${dentro}</div>`));
+    s.appendChild(g);
+  }
+
+  if (ha('chat')) {
+    const c = document.createElement('div');
+    c.style.marginTop = '.6rem';
+    c.appendChild(zona('chat', `<div class="chat-finta">«Cosa c'è in dispensa?» — e Jarvis risponde qui dentro</div>`));
+    s.appendChild(c);
+  }
+
+  if (ha('carte')) {
+    const n = Math.min(3, Math.max(1, p.carte || 1));
+    const g = document.createElement('div');
+    g.style.marginTop = '.8rem';
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      html += `<div class="carta-finta"><h3 style="color:${tinta}">Riquadro ${i + 1}</h3>`;
+      html += `<div class="riga-finta"><span>Una voce</span><span>€ 12,40</span></div>
+               <div class="riga-finta"><span>Un'altra voce</span><span>€ 3,90</span></div>`;
+      html += `</div>`;
+    }
+    g.appendChild(zona('carte', html));
+    s.appendChild(g);
+
+    if (ha('righe')) {
+      const r = document.createElement('div');
+      r.appendChild(zona('righe',
+        `<div class="carta-finta" style="margin:0">
+           <div class="riga-finta"><span>↳ ogni singola riga dentro il riquadro</span><span>€ 1,20</span></div>
+           <div class="riga-finta"><span>↳ con il suo tasto a destra</span><span>✕</span></div>
+         </div>`));
+      s.appendChild(r);
+    }
+    if (ha('barre')) {
+      const b = document.createElement('div');
+      b.appendChild(zona('barre',
+        `<div class="carta-finta" style="margin:0">
+           <div class="riga-finta"><span>Pasta</span><span>2 conf · 12 pz</span></div>
+           <div class="barra-finta"><span style="width:62%;background:${tinta}"></span></div>
+           <div class="riga-finta"><span>Latte</span><span>1 conf · 6 pz</span></div>
+           <div class="barra-finta"><span style="width:18%;background:var(--lampone)"></span></div>
+         </div>`));
+      s.appendChild(b);
+    }
+    if (ha('grafici')) {
+      const gg = document.createElement('div');
+      gg.appendChild(zona('grafici',
+        `<div class="carta-finta" style="margin:0">
+           <div class="grafico-finto">${[55,80,40,95,60].map(h =>
+             `<i style="height:${h}%;background:${tinta}88"></i>`).join('')}</div>
+         </div>`));
+      s.appendChild(gg);
+    }
+    if (ha('mappa')) {
+      const m = document.createElement('div');
+      m.appendChild(zona('mappa', `<div class="mappa-finta" style="margin:0">la cartina</div>`));
+      s.appendChild(m);
+    }
+  }
+
+  /* la barra in basso sta fuori dallo schermo: e' uguale per tutte */
+  const nb = document.getElementById('zona-navbar');
+  nb.innerHTML = '<span class="etichetta-zona">Barra di navigazione</span>' +
+    PAGINE.filter(x => !x.fuoribarra).map(x =>
+      `<span class="nav-voce" style="${x.slug === p.slug
+        ? `background:${x.tinta}22;color:${x.tinta};box-shadow:0 0 14px -4px ${x.tinta}` : ''}">
+        ${ICONE[x.icona] || '·'}</span>`).join('');
+  nb.dataset.scelta = stato.scelte[`${stato.pagina}|navbar`] !== undefined ? '1' : '';
+  nb.onclick = () => gira('navbar');
+  nb.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gira('navbar'); } };
+}
+
+function disegnaAvvisi() {
+  const p = pagina();
+  const d = document.getElementById('avvisi');
+  d.innerHTML = '';
+  const note = [...(p.note || [])];
+  if (p.testata && p.testata.toLowerCase() !== p.tinta.toLowerCase()) {
+    note.unshift(`Testata ${p.testata} · barra ${p.tinta}: la stessa pagina ha due colori.`);
+  }
+  if (!p.testata && !p.fuoribarra) {
+    note.unshift('La pastiglia della testata non ha un colore suo.');
+  }
+  for (const n of note) {
+    const e = document.createElement('div');
+    e.className = 'avviso';
+    e.innerHTML = `<span class="seg">◆</span><span>${n}</span>`;
+    d.appendChild(e);
+  }
+}
+
+/* ── il cesto ── */
+function disegnaElenco() {
+  const d = document.getElementById('elenco');
+  d.innerHTML = '';
+  const chiavi = Object.keys(stato.scelte);
+  if (!chiavi.length) {
+    d.innerHTML = `<p class="vuoto">Niente scelto ancora. Clicca un pezzo lì sopra.</p>`;
+    return;
+  }
+  for (const k of chiavi) {
+    const [slug, parte] = k.split('|');
+    const pg = PAGINE.find(x => x.slug === slug);
+    const pt = PARTI[parte];
+    const box = document.createElement('div');
+    box.className = 'scelta';
+    box.innerHTML = `
+      <div class="capo">
+        <div>
+          <div class="dove" style="color:${pg?.tinta || 'var(--crema)'}">${pt?.nome || parte}</div>
+          <div class="pag">${pg?.nome || slug} · ${pt?.codice || ''}</div>
+        </div>
+        <button class="via" aria-label="Togli">✕</button>
+      </div>
+      <textarea placeholder="Cosa non va, o come lo vorresti…"></textarea>`;
+    const ta = box.querySelector('textarea');
+    ta.value = stato.scelte[k] || '';
+    ta.oninput = () => { stato.scelte[k] = ta.value; salva(); };
+    box.querySelector('.via').onclick = () => { delete stato.scelte[k]; salva(); tutto(); };
+    d.appendChild(box);
+  }
+}
+
+function testo() {
+  const righe = ['Pezzi dell\'interfaccia da sistemare:', ''];
+  const perPagina = {};
+  for (const k of Object.keys(stato.scelte)) {
+    const [slug, parte] = k.split('|');
+    (perPagina[slug] ||= []).push([parte, stato.scelte[k]]);
+  }
+  for (const p of PAGINE) {
+    const v = perPagina[p.slug];
+    if (!v) continue;
+    righe.push(`## ${p.nome}  (/${p.slug})`);
+    for (const [parte, nota] of v) {
+      const pt = PARTI[parte];
+      righe.push(`- ${pt?.nome || parte}${nota ? ` — ${nota}` : ''}`);
+    }
+    righe.push('');
+  }
+  return righe.join('\n').trim();
+}
+
+document.getElementById('copia').onclick = async () => {
+  const e = document.getElementById('esito');
+  if (!Object.keys(stato.scelte).length) { e.textContent = 'Non c\'è ancora niente da copiare.'; return; }
+  try {
+    await navigator.clipboard.writeText(testo());
+    e.textContent = '✓ Copiato. Incollamelo in chat.';
+  } catch (err) {
+    e.textContent = 'Il browser non mi fa copiare: seleziona a mano qui sotto.';
+    const pre = document.createElement('textarea');
+    pre.value = testo();
+    pre.style.cssText = 'width:100%;min-height:8rem;margin-top:.5rem;background:rgba(7,32,31,.7);color:#fff6ec;border:1px solid rgba(255,246,236,.15);border-radius:.6rem;padding:.5rem;font-size:.8rem';
+    e.after(pre);
+    pre.select();
+  }
+};
+document.getElementById('svuota').onclick = () => {
+  stato.scelte = {};
+  salva(); tutto();
+  document.getElementById('esito').textContent = 'Svuotato.';
+};
+
+function tutto() { disegnaPagine(); disegnaSchermo(); disegnaAvvisi(); disegnaElenco(); }
+
+/* Una nuova versione ricarica la pagina a chi ce l'ha aperta: le note
+   scritte a mano non devono sparire. */
+function via(d) {
+  if (d && d.scelte) stato = { pagina: d.pagina || stato.pagina, scelte: d.scelte };
+  else carica();
+  tutto();
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(via);
+else via(null);
+</script>
+</body>
+</html>
