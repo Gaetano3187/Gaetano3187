@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — quattro ipotesi per la Home</title>
+<meta name="claude:search" content="Quattro proposte di carattere e icone per la schermata Home di un'app domestica chiamata Jarvis, mostrate come quattro telefoni affiancati con lo stesso contenuto: banner con il logo e gli occhi che compaiono da sinistra, saluto col nome, riga per aprire la chat, quattro tasti, soldi in tasca e cose da comprare. Ogni proposta dichiara l'idea, il prezzo che paga e per chi e' adatta, e si puo' scegliere. Fondo petrolio scuro. Somiglia a una tavola comparativa di design system o a un moodboard tipografico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Nero pieno, come chiesto. Il verde menta non c'e' piu': su nero un
+     accento solo e' elegante, quattro sono una giostra. */
+  --nero:#000; --velo:#0b0b0c; --vetro:rgba(255,255,255,.045);
+  --filo:rgba(255,255,255,.10); --filo-forte:rgba(255,255,255,.18);
+  --bianco:#f6f4f1; --fioco:rgba(246,244,241,.58); --fiochissimo:rgba(246,244,241,.38);
+  --occhio:#3ad8ff; --nucleo:#9df4ff; --allarme:#ff5a5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{
+  /* Nero pieno fino in fondo: gli occhi del banner sono luce su nero e
+     cosi' si fondono senza nessuno stacco. */
+  background:#000; min-height:100%;
+}
+body{color:var(--bianco);font-family:'Inter',system-ui,sans-serif;line-height:1.5;padding-bottom:4rem}
+.guscio{max-width:1280px;margin:0 auto;padding:1.5rem 1rem}
+
+/* ── testata del documento ── */
+.soprattitolo{font-size:.78rem;color:rgba(246,244,241,.5);text-transform:uppercase;letter-spacing:.15em}
+h1{
+  font-family:'Audiowide',sans-serif;font-weight:400;font-size:clamp(1.4rem,4.2vw,2.15rem);
+  line-height:1.06;color:var(--nucleo);margin-top:.15rem;
+  text-shadow:0 0 18px rgba(58,216,255,.5),0 0 46px rgba(40,142,206,.38)
+}
+.intro{color:rgba(246,244,241,.7);font-size:.96rem;max-width:68ch;margin-top:.8rem}
+.intro strong{color:var(--nucleo);font-weight:600}
+.intro + .intro{margin-top:.5rem}
+
+.tit-sez{
+  font-family:'Inter',sans-serif;font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;
+  color:rgba(246,244,241,.45);margin:2.2rem 0 .8rem;display:flex;align-items:center;gap:.6rem;font-weight:600
+}
+.tit-sez::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(246,244,241,.14),transparent)}
+
+/* ── la fila dei quattro ── */
+.fila{
+  display:flex;gap:1.1rem;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:.3rem .2rem 1.2rem;scrollbar-width:thin
+}
+.colonna{flex:0 0 auto;width:min(340px,86vw);min-width:0;scroll-snap-align:center}
+
+.capo{display:flex;align-items:flex-start;gap:.6rem;margin-bottom:.6rem;min-height:3.6rem}
+.numero{
+  font-family:'Space Mono',monospace;font-size:1.5rem;line-height:1;opacity:.35;flex:0 0 auto;padding-top:.1rem
+}
+.capo h2{font-size:1.02rem;line-height:1.15;font-weight:700}
+.capo p{font-size:.78rem;color:rgba(246,244,241,.55);margin-top:.1rem}
+.bollo{
+  display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--bianco);color:#000;border-radius:999px;padding:.08rem .45rem;margin-left:.35rem;
+  vertical-align:middle
+}
+
+/* ── il telefono ── */
+.telefono{
+  border-radius:1.5rem;overflow:hidden;border:1px solid var(--filo);
+  background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06)
+}
+.schermo{padding:0 .8rem .9rem}
+
+/* il banner: occhi + scritta, che entrano da sinistra */
+/* Il poster e' 760x408 e in fondo ha la scritta «your personal home
+   assistant»: mostrandone l'84% in altezza restano occhi e scritta
+   interi, senza ritagliare il file. */
+.banner{
+  position:relative;aspect-ratio:760/343;margin:0 -.8rem .7rem;overflow:hidden;
+  background:#000
+}
+.banner img{
+  position:absolute;top:0;left:0;width:100%;height:auto;
+  /* Il poster e' luce su nero senza trasparenza: `screen` fa sparire il
+     nero (schermo di nero = sfondo invariato) e lascia solo il bagliore. */
+  mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(90deg,#000 0 var(--apre,0%),transparent var(--apre,0%));
+  mask-image:linear-gradient(90deg,#000 0 var(--apre,0%),transparent var(--apre,0%));
+  animation:apri 1.15s cubic-bezier(.22,.61,.36,1) .15s both
+}
+@keyframes apri{from{--apre:0%}to{--apre:100%}}
+@property --apre{syntax:'<percentage>';inherits:false;initial-value:0%}
+.lama{
+  position:absolute;top:0;bottom:0;width:2.5rem;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(157,244,255,.5),transparent);
+  animation:lama 1.15s cubic-bezier(.22,.61,.36,1) .15s both
+}
+@keyframes lama{from{left:-2.5rem;opacity:0}20%{opacity:1}to{left:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .banner img{animation:none;-webkit-mask-image:none;mask-image:none}
+  .lama{display:none}
+}
+
+/* saluto */
+.saluto{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.saluto .ciao{font-size:.8rem;color:rgba(246,244,241,.55)}
+.saluto .nome{font-size:1.32rem;line-height:1.1;display:block}
+.saluto .conto{font-size:.76rem;text-align:right;color:rgba(246,244,241,.62);flex:0 0 auto}
+.saluto .conto b{display:block;font-size:1.02rem}
+
+/* la riga «parla con jarvis», compatta */
+.riga-parla{
+  display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;cursor:pointer;
+  padding:.6rem .7rem;margin-bottom:.8rem;border:1px solid;background:none;color:inherit;font:inherit
+}
+.riga-parla .campanella{
+  width:2.3rem;height:2.3rem;flex:0 0 auto;display:grid;place-items:center
+}
+.riga-parla .testo{flex:1;min-width:0;font-weight:600;font-size:.92rem}
+.riga-parla .freccia{opacity:.5;font-size:.9rem}
+
+/* i quattro tasti */
+.tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.8rem}
+.tasto{padding:.55rem .2rem;text-align:center;border:1px solid}
+.tasto .ic{display:grid;place-items:center;margin-bottom:.2rem}
+.tasto .et{font-size:.6rem;font-weight:700;letter-spacing:.01em}
+
+/* le due carte */
+.carta{padding:.7rem .8rem;margin-bottom:.5rem;border:1px solid;display:flex;gap:.65rem;align-items:center}
+.carta .ic{width:2.5rem;height:2.5rem;flex:0 0 auto;display:grid;place-items:center}
+.carta .occhiello{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;font-weight:700}
+.carta .cifra{font-size:1.25rem;line-height:1.15}
+.carta .sotto{font-size:.72rem;opacity:.6}
+
+/* ── la scheda sotto ogni telefono ── */
+.scheda{margin-top:.8rem;font-size:.84rem}
+.scheda dt{
+  font-family:'Inter',sans-serif;font-size:.62rem;text-transform:uppercase;letter-spacing:.13em;
+  font-weight:700;margin-top:.6rem;opacity:.5
+}
+.scheda dd{color:rgba(246,244,241,.78);margin-top:.15rem}
+.scheda .prezzo{color:rgba(255,163,104,.95)}
+.campioni{
+  display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.7rem;font-size:.66rem
+}
+.campione{
+  border:1px solid rgba(246,244,241,.14);border-radius:999px;padding:.12rem .5rem;
+  color:rgba(246,244,241,.6)
+}
+.scegli{
+  width:100%;margin-top:.9rem;padding:.6rem;border-radius:.8rem;cursor:pointer;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.86rem;
+  border:1px solid rgba(246,244,241,.18);background:rgba(246,244,241,.05);color:rgba(246,244,241,.8);
+  transition:all .15s
+}
+.scegli:hover{border-color:var(--filo-forte);color:var(--bianco)}
+.colonna[data-scelta="1"] .scegli{background:var(--bianco);color:#000;border-color:transparent;font-weight:700}
+.colonna[data-scelta="1"] .telefono{box-shadow:0 0 0 2px var(--bianco)}
+
+/* ── in fondo ── */
+.coda{
+  margin-top:2rem;border-radius:1.25rem;padding:1rem 1.1rem;
+  background:rgba(127,227,212,.06);border:1px solid rgba(127,227,212,.2)
+}
+.coda h2{font-family:'Inter',sans-serif;font-size:1rem;margin-bottom:.5rem;font-weight:700}
+.coda ul{margin:.4rem 0 0 1.1rem;font-size:.9rem;color:rgba(246,244,241,.78)}
+.coda li{margin-bottom:.35rem}
+.coda .nota{
+  margin-top:.8rem;font-size:.85rem;padding:.6rem .7rem;border-radius:.7rem;
+  background:rgba(255,209,102,.09);border:1px solid rgba(255,209,102,.26)
+}
+.esito{font-size:.86rem;color:var(--nucleo);margin-top:.7rem;min-height:1.2rem}
+.scorri{font-size:.78rem;color:rgba(246,244,241,.4);margin-top:-.6rem;margin-bottom:.3rem}
+@media(max-width:560px){.guscio{padding:1rem .7rem}}
+</style>
+</head>
+<body>
+<div class="guscio">
+
+  <p class="soprattitolo">Jarvis · Home</p>
+  <h1>Quattro ipotesi</h1>
+  <p class="intro">
+    Lo stesso schermo, disegnato quattro volte. Dentro c'è già tutto quello che hai chiesto:
+    <strong>il banner con gli occhi e la scritta che entrano da sinistra</strong>, il
+    <strong>buongiorno col tuo nome</strong>, la riga di Jarvis ridotta a icona più scritta,
+    e il messaggio iniziale tolto di mezzo.
+  </p>
+  <p class="intro">
+    Quello che cambia da una colonna all'altra è <strong>il carattere e le icone</strong>.
+    Ogni ipotesi dice anche che prezzo paga: non ce n'è una giusta per tutti.
+  </p>
+
+  <h2 class="tit-sez">Le quattro</h2>
+  <p class="scorri">Si scorrono di lato →</p>
+  <div class="fila" id="fila"></div>
+
+  <div class="coda">
+    <h2>Prima di scegliere, due cose che devo dirti</h2>
+    <ul>
+      <li>
+        <strong>Il nome non esiste da nessuna parte.</strong> Ho guardato il database:
+        ci sono quattro account e hanno solo la mail, nessuna tabella dei profili.
+        Per scrivere «Buongiorno Gaetano» devo prima aggiungere nome e cognome
+        all'account e un posto dove scriverli nella pagina. Nei telefoni qui sopra
+        il nome è finto.
+      </li>
+      <li>
+        <strong>Le icone oggi sono due sistemi mescolati:</strong> 23 disegnate a mano
+        nel file dei Segni, e la libreria lucide ancora importata in 24 file.
+        Ecco perché stonano fra loro. Qualunque ipotesi scegli, il lavoro vero è
+        arrivare a un alfabeto solo.
+      </li>
+    </ul>
+    <p class="nota">
+      Gli occhi del banner sono il tuo poster vero, non un disegno mio: è luce su nero
+      e il nero lo faccio sparire con una fusione a schermo, così non serve ritagliarlo.
+    </p>
+  </div>
+
+  <div class="coda" style="background:rgba(255,122,102,.06);border-color:rgba(255,122,102,.22)">
+    <h2>Quale ti piace?</h2>
+    <p style="font-size:.9rem;color:rgba(246,244,241,.72)">
+      Premi «Scegli questa» sotto quella che preferisci — puoi anche prenderne due e
+      dirmi cosa vuoi dell'una e cosa dell'altra. Poi copia e incollami.
+    </p>
+    <button class="scegli" id="copia" style="max-width:16rem;background:var(--bianco);color:#000;border-color:transparent;font-weight:700">Copia la scelta</button>
+    <p class="esito" id="esito"></p>
+  </div>
+
+</div>
+
+<script type="module">
+import { STILI } from './stili.js';
+import { alfabetoDi } from './icone.js';
+
+let scelte = [];
+const CHIAVE = 'jarvis.ipotesi-home.v1';
+function salva(){
+  try{ localStorage.setItem(CHIAVE, JSON.stringify(scelte)); }catch(e){}
+  window.claude?.hot?.snapshot?.(() => ({ scelte }));
+}
+function carica(){
+  try{ const g = localStorage.getItem(CHIAVE); if(g){ const d = JSON.parse(g); if(Array.isArray(d)) scelte = d; } }catch(e){}
+}
+
+function segno(stile, nome, dim = 22, tinta) {
+  const { tipo, segni } = alfabetoDi(stile);
+  const col = tinta || stile.tinta;
+  if (tipo === 'pieno') {
+    const s = segni[nome];
+    return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="${s.dietro}" fill="${col}" opacity=".26"/>
+      <path d="${s.davanti}" fill="${col}"/></svg>`;
+  }
+  return `<svg width="${dim}" height="${dim}" viewBox="0 0 24 24" fill="none"
+      stroke="${col}" stroke-width="${stile.tratto}"
+      stroke-linecap="${stile.cap}" stroke-linejoin="${stile.join}" aria-hidden="true">
+      <path d="${segni[nome]}"/></svg>`;
+}
+
+function telefono(s) {
+  const T = `font-family:${s.titolo},sans-serif;font-weight:${s.peso};letter-spacing:${s.spaziatura}`;
+  const N = `font-family:${s.numeri},monospace;font-weight:${s.peso};letter-spacing:${s.spaziatura}`;
+  const R = s.raggio;
+  /* QUI STA IL CAMBIO PIU' GROSSO. Prima i quattro tasti erano di
+     quattro colori diversi, e cosi' le due carte: sette colori su uno
+     schermo. Adesso il colore ce l'ha solo «Parla», che e' la cosa che
+     fai piu' spesso; gli altri tre sono bianchi al 55%. Su nero questo
+     e' quello che distingue l'elegante dal chiassoso. */
+  const tasti = [['microfono','Parla',s.accento],['scontrino','Scontrino','var(--fioco)'],
+                 ['bolletta','Bolletta','var(--fioco)'],['calice','Sommelier','var(--fioco)']];
+  return `
+  <div class="telefono" style="font-family:${s.testo},system-ui,sans-serif;--a:${s.accento}">
+    <div class="banner">
+      <img src="./jarvis-poster.webp" alt="Jarvis">
+      <span class="lama"></span>
+    </div>
+    <div class="schermo">
+
+      <div class="saluto">
+        <div>
+          <span class="ciao">Buongiorno</span>
+          <span class="nome" style="${T};color:var(--bianco)">Gaetano</span>
+        </div>
+        <div class="conto">
+          <b style="${N};color:${s.accento}">2</b>
+          cose da comprare
+        </div>
+      </div>
+
+      <button class="riga-parla" style="border-radius:${R};border-color:var(--filo);background:var(--vetro)">
+        <span class="campanella" style="border-radius:calc(${R} * .7);background:${s.accento}1a">
+          ${segno(s,'chat',20,s.accento)}
+        </span>
+        <span class="testo" style="${T};color:var(--bianco)">Parla con Jarvis</span>
+        <span class="freccia">›</span>
+      </button>
+
+      <div class="tasti">
+        ${tasti.map(([ic,et,col]) => `
+          <span class="tasto" style="border-radius:${R};border-color:var(--filo);background:var(--vetro)">
+            <span class="ic">${segno(s,ic,21,col)}</span>
+            <span class="et" style="${T};color:${col}">${et}</span>
+          </span>`).join('')}
+      </div>
+
+      <div class="carta" style="border-radius:${R};border-color:var(--filo);background:var(--vetro)">
+        <span class="ic" style="border-radius:calc(${R} * .7);background:rgba(255,255,255,.06)">
+          ${segno(s,'borsello',22,'var(--fioco)')}
+        </span>
+        <span style="min-width:0">
+          <span class="occhiello" style="font-family:${s.testo},sans-serif">Soldi in tasca</span>
+          <span class="cifra" style="${N};color:var(--bianco);display:block">€ 184,50</span>
+        </span>
+      </div>
+
+      <div class="carta" style="border-radius:${R};border-color:var(--filo);background:var(--vetro)">
+        <span class="ic" style="border-radius:calc(${R} * .7);background:rgba(255,255,255,.06)">
+          ${segno(s,'carrello',22,'var(--fioco)')}
+        </span>
+        <span style="min-width:0">
+          <span class="occhiello" style="font-family:${s.testo},sans-serif">Da comprare e scorte</span>
+          <span class="cifra" style="${T};color:var(--bianco);display:block">2 cose da comprare</span>
+          <!-- Il rosso e' l'unico altro colore ammesso, e solo qui:
+               se una cosa e' rossa, vuol dire davvero qualcosa. -->
+          <span class="sotto" style="color:var(--allarme)">1 prodotto agli sgoccioli</span>
+        </span>
+      </div>
+
+    </div>
+  </div>`;
+}
+
+function disegna() {
+  const f = document.getElementById('fila');
+  f.innerHTML = '';
+  STILI.forEach((s, i) => {
+    const c = document.createElement('div');
+    c.className = 'colonna';
+    c.dataset.id = s.id;
+    if (scelte.includes(s.id)) c.dataset.scelta = '1';
+    c.innerHTML = `
+      <div class="capo">
+        <span class="numero">${i + 1}</span>
+        <div>
+          <h2 style="font-family:${s.titolo},sans-serif;color:${s.tinta}">${s.nome}${
+            s.consigliata ? '<span class="bollo">il mio consiglio</span>' : ''}</h2>
+          <p>${s.sottotitolo}</p>
+        </div>
+      </div>
+      ${telefono(s)}
+      <dl class="scheda">
+        <dt>L'idea</dt><dd>${s.idea}</dd>
+        <dt>Il prezzo che paga</dt><dd class="prezzo">${s.prezzo}</dd>
+        <dt>Adatta</dt><dd>${s.per}</dd>
+      </dl>
+      <div class="campioni">
+        <span class="campione">Titoli · ${s.titolo.replace(/'/g, '')}</span>
+        <span class="campione">Testo · ${s.testo.replace(/'/g, '')}</span>
+        <span class="campione">Numeri · ${s.numeri.replace(/'/g, '')}</span>
+        <span class="campione">Icone · ${s.duotone ? 'piene a due toni' : (s.cap === 'round' ? `tratto ${s.tratto} tondo` : `tratto ${s.tratto} squadrato`)}</span>
+      </div>
+      <button class="scegli">${scelte.includes(s.id) ? '✓ Scelta' : 'Scegli questa'}</button>`;
+    c.querySelector('.scegli').onclick = () => {
+      scelte = scelte.includes(s.id) ? scelte.filter(x => x !== s.id) : [...scelte, s.id];
+      salva(); disegna();
+    };
+    // il tasto dentro il telefino non fa niente: e' un disegno
+    c.querySelector('.riga-parla').onclick = (e) => e.preventDefault();
+    f.appendChild(c);
+  });
+}
+
+document.getElementById('copia').onclick = async () => {
+  const e = document.getElementById('esito');
+  if (!scelte.length) { e.textContent = 'Non hai ancora scelto niente.'; return; }
+  const t = 'Per la Home scelgo: ' +
+    scelte.map(id => {
+      const s = STILI.find(x => x.id === id);
+      return `«${s.nome}» (titoli ${s.titolo.replace(/'/g,'')}, testo ${s.testo.replace(/'/g,'')}, icone ${
+        s.duotone ? 'piene a due toni' : (s.cap === 'round' ? 'a tratto tondo' : 'a tratto squadrato')})`;
+    }).join(' e ') + '.';
+  try { await navigator.clipboard.writeText(t); e.textContent = '✓ Copiato: ' + t; }
+  catch (err) { e.textContent = t; }
+};
+
+function via(d) {
+  if (d && Array.isArray(d.scelte)) scelte = d.scelte; else carica();
+  disegna();
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(via); else via(null);
+</script>
+</body>
+</html>
