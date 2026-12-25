@@ -186,6 +186,13 @@ h1{
         <p class="nota-scelta" id="nota-colore"></p>
       </div>
 
+      <div class="gruppo">
+        <p>Com'è messa la casa</p>
+        <p class="perche">Il riquadro in fondo ha tre stati, e il rosso ne riguarda uno solo.</p>
+        <div class="scelte" id="sc-caso"></div>
+        <p class="nota-scelta" id="nota-caso"></p>
+      </div>
+
       <h2 class="tit">Le quindici tinte, prima e dopo</h2>
       <p class="intro" style="margin-top:0">
         Le ho misurate: andavano da <strong>L 0,71</strong> (vini) a <strong>L 0,88</strong> (scorte)
@@ -259,7 +266,30 @@ const TONI = {
              peso:600, trac:'-.015em', r:'.7rem',  rb:'.5rem',  tratto:1.6, piene:false },
 };
 
-let stato = { icone:'pastiglia', dose:'giusto' };
+/* I TRE STATI DELLA CASA.
+ *
+ * Alla domanda «diventa rosso se c'e' da comprare o se c'e' qualcosa
+ * agli sgoccioli?» il codice di oggi risponde gia', e risponde bene:
+ *
+ *     // Il riquadro «Scorte» si accende per la dispensa, non per la
+ *     // lista della spesa: avere due cose da comprare non e' un allarme.
+ *
+ * Rosso SOLO per gli sgoccioli. Se diventasse rosso anche per la lista
+ * sarebbe rosso quasi sempre - la lista della spesa non e' mai vuota -
+ * e un allarme sempre acceso non e' un allarme, e' uno sfondo.
+ *
+ * Il mio disegno di prima mostrava un solo caso, e cosi' la regola non
+ * si vedeva. Adesso si prova. */
+const CASI = {
+  calma:   { nome:'Tutto a posto', lista:0, scorte:0,
+             nota:'Niente da comprare e dispensa piena. Il riquadro resta neutro: non c\'è niente da dire.' },
+  spesa:   { nome:'C\'è da comprare', lista:2, scorte:0,
+             nota:'Due cose in lista, dispensa a posto. Colore della sezione, NON rosso: la spesa da fare è la normalità, non un guaio.' },
+  allarme: { nome:'Agli sgoccioli', lista:2, scorte:1,
+             nota:'Qui sì: bordo, alone e icona diventano rossi. È l\'unico caso in cui qualcosa sta per mancarti davvero.' },
+};
+
+let stato = { icone:'pastiglia', dose:'giusto', caso:'allarme' };
 const CHIAVE = 'jarvis.base3.v1';
 const salva = () => {
   try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){}
@@ -336,12 +366,38 @@ function schermo(chiave) {
       </span>
     </div>
 
-    <div class="carta" style="${vest(P.liste, F.liste)}">
-      ${bollo(T, 'carrello', P.liste, F.liste)}
+    ${riquadroCasa(T, vest)}`;
+}
+
+/* Il riquadro che risponde alla domanda. Tre stati, e il rosso in uno
+   solo: quello in cui qualcosa sta davvero per finire. */
+function riquadroCasa(T, vest) {
+  const c = CASI[stato.caso];
+  const P = T.pal, F = T.fondi;
+  const allarme = c.scorte > 0;
+  // Rosso su TUTTO il riquadro quando la dispensa e' agli sgoccioli;
+  // altrimenti il verde delle liste, o niente se non c'e' nulla da dire.
+  const tinta = allarme ? P.spese : (c.lista > 0 ? P.liste : P.diario);
+  const fondo = allarme ? F.spese : (c.lista > 0 ? F.liste : F.diario);
+  const prima = c.lista > 0
+    ? `${c.lista} ${c.lista === 1 ? 'cosa da comprare' : 'cose da comprare'}`
+    : 'niente da comprare';
+  const dopo = allarme
+    ? `${c.scorte} ${c.scorte === 1 ? 'prodotto agli sgoccioli' : 'prodotti agli sgoccioli'}`
+    : 'dispensa a posto';
+  /* Il ruolo scelto e' scritto nel marcatore: cosi' la regola si puo'
+     provare per quello che decide, invece che indovinandola dal
+     colore che esce - che il browser restituisce in oklab e che un
+     controllo numerico legge male. */
+  const ruolo = allarme ? 'allarme' : (c.lista > 0 ? 'lista' : 'calma');
+  return `
+    <div class="carta" data-ruolo="${ruolo}" data-tinta="${tinta}"
+         style="${vest(tinta, fondo)}${allarme ? `;box-shadow:0 0 22px -8px ${tinta}` : ''}">
+      ${bollo(T, 'carrello', tinta, fondo)}
       <span class="dentro">
         <span class="occhiello">Da comprare e scorte</span>
-        <span class="cifra">2 cose da comprare</span>
-        <span class="sotto" style="color:${T.pal.spese}">1 prodotto agli sgoccioli</span>
+        <span class="cifra"${c.lista ? '' : ' style="color:var(--fioco)"'}>${prima}</span>
+        <span class="sotto" style="color:${allarme ? tinta : 'var(--fiochissimo)'}">${dopo}</span>
       </span>
     </div>`;
 }
@@ -363,6 +419,7 @@ function manopole() {
   };
   fai('sc-icone', ALFABETI, 'icone', 'nota-icone');
   fai('sc-colore', DOSI, 'dose', 'nota-colore');
+  fai('sc-caso', CASI, 'caso', 'nota-caso');
 }
 
 function tavolozza() {
