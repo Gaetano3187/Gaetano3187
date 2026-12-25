@@ -1,0 +1,2914 @@
+════════════════════════════════════════════════════════════════════
+  JARVIS — ARCHITETTURA GRAFICA, TUTTO IL CODICE
+  generato il 25/12/2026 · commit ffe86dd · 25/12 18:05
+════════════════════════════════════════════════════════════════════
+
+COME USARLO
+  Correggi direttamente qui dentro, lasciando le righe di separazione
+  ══ FILE: ... ══ dove sono: sono quelle che mi dicono dove rimettere
+  ogni pezzo. Poi rimandamelo e lo riporto nell'app.
+  Se tocchi un pezzo solo, puoi anche mandarmi solo quel blocco.
+
+DOVE SI CAMBIA COSA
+  un colore, un'ombra, un carattere, un raggio  →  tailwind.config.js
+  il fondo della pagina, il guscio dell'app     →  styles/globals.css
+  i mattoni dell'app (carta, testata, visiera,
+    titolo luminoso, scheda apribile)           →  styles/ui.css
+  tutto il disegno di vetro (home, mosaico,
+    nucleo, rete, chat, pagine interne)         →  styles/vetro.css
+  come le pagine vecchie si vestono di vetro    →  styles/vetro-pagine.css
+  ritocchi solo per telefono                    →  styles/mobile-overrides.css
+
+  la schermata home (nucleo, orbite, numeri)    →  components/vetro/Display.jsx
+  il menu a dodici nodi                         →  components/vetro/Mosaico.jsx
+  il foglio delle impostazioni                  →  components/vetro/Impostazioni.jsx
+  la cornice delle pagine interne               →  components/vetro/Cornice.jsx
+  la finestra della chat                        →  components/vetro/Chat.jsx
+  le icone del vetro                            →  components/vetro/Segni.jsx
+  i pezzi riusabili (Carta, Bottone, Campo...)  →  components/ui/index.jsx
+  le icone dell'app                             →  components/ui/Segni.jsx
+
+DUE REGOLE DA NON ROMPERE
+  1. Dentro .vetro NON si usa `filter` sullo stesso elemento che ha
+     `mix-blend-mode`: il filtro chiude la fusione e il colore smette
+     di mescolarsi. Ci ho gia' perso mezzo pomeriggio due volte.
+  2. Le tinte delle sezioni stanno in DUE posti che devono combaciare:
+     `sezione:` in tailwind.config.js e `SEZIONI_VETRO` in Mosaico.jsx.
+     Se ne cambi una, cambia l'altra — c'e' una prova che lo controlla.
+
+
+
+════════════════════════════════════════════════════════════════════
+   1.  FILE: tailwind.config.js   (249 righe)
+════════════════════════════════════════════════════════════════════
+
+/** @type {import('tailwindcss').Config} */
+
+// Tailwind era installato da sempre ma non è mai stato attivato: mancavano
+// questo file, postcss.config.js e le direttive @tailwind.
+//
+// `preflight` è spento di proposito. Il reset di Tailwind entrerebbe in
+// conflitto con le ~14.600 righe di CSS esistenti (e i 488 !important),
+// ribaltando le pagine ancora da migrare. Così invece le utility si
+// aggiungono senza resettare niente, e si migra una pagina alla volta.
+
+module.exports = {
+  content: [
+    './pages/**/*.{js,jsx,ts,tsx}',
+    './components/**/*.{js,jsx,ts,tsx}',
+    './lib/**/*.{js,jsx,ts,tsx}',
+  ],
+  corePlugins: {
+    preflight: false,
+  },
+  theme: {
+    extend: {
+      colors: {
+        // Fondali: il petrolio dell'app, ordinato in una scala vera.
+        fondo: {
+          /* Era una scala verde-acqua. Il vetro e' blu-nero, e le
+             chiazze di fondo dentro le pagine (67 usi) si vedevano
+             tutte. Questi sono i suoi: --bg, --panel, --panel2 e
+             --line, con un gradino in mezzo. */
+          900: '#04101a',
+          800: '#08131e',
+          700: '#0b1c2a',
+          600: '#133349',
+          500: '#1d3447',
+        },
+        /* Gli accenti, portati nella famiglia del vetro.
+           Erano caldi e saturi - menta acqua, pesca, lampone - e
+           accanto al ciano del disegno di Gaetano stonavano: due
+           tavolozze nella stessa schermata. Questi sono i colori del
+           suo file, presi uno per uno:
+             menta   -> --ice    #9de9ff, l'accento principale
+             pesca   -> la sabbia delle Cene #e9d2a7
+             lampone -> --red    #ff849a
+             limone  -> --gold   #ffd166 (era gia' il suo, resta)
+             salvia  -> il verde della Lista #b0e6b2
+           I nomi restano: li usano centinaia di classi nelle pagine,
+           e rinominarli voleva dire toccarle tutte per niente. */
+        menta: '#9de9ff',
+        pesca: '#e9d2a7',
+        lampone: '#ff849a',
+        limone: '#ffd166',
+        salvia: '#b0e6b2',
+        /* corallo era usato in tre file (il pallino del filo caduto,
+           il bordo dell'avviso database, il velo dello schermo a
+           riposo) ma non e' mai stato definito: Tailwind non generava
+           la classe e il pallino restava invisibile. Gaetano ha
+           chiesto «dove dovrebbe stare il pallino»: stava li', senza
+           colore. */
+        corallo: '#ff9b8a',
+        /* Il testo era un bianco caldo: su un fondo blu-nero
+           tirava al giallo. Questo e' il --text del suo file. */
+        crema: '#eaf6ff',
+
+        /* I colori del marchio, presi dai pixel del logo animato e non a
+           occhio: #18f0f0 e' il nucleo bianco-azzurro degli occhi,
+           #288ece il corpo del tratto, e il nero del video ha un velo di
+           blu (non e' #000). Servono al login e ai banner dei titoli,
+           dove il marchio deve riconoscersi. */
+        jarvis: {
+          nucleo: '#9df4ff',
+          occhio: '#3ad8ff',
+          corpo:  '#288ece',
+          scuro:  '#02070f',
+        },
+
+        // Un colore per sezione, allineati a quelli già usati nella NavBar
+        // così la nuova interfaccia non litiga con la navigazione.
+        sezione: {
+          home: '#c084fc',
+          dashboard: '#60a5fa',
+          liste: '#b0e6b2',
+          finanze: '#eed0a0',
+          casa: '#9de9ff',
+          // Entrate e Spese stanno attaccate a Finanze (ambra) e sono una
+          // l'opposto dell'altra: verde quello che entra, rosso quello che
+          // esce. E' l'unica coppia della barra che si legge a colpo d'occhio
+          // senza leggere l'etichetta.
+          entrate: '#9bdefb',
+          spese: '#b6dafe',
+          vestiti: '#b4e8ff',
+          cene: '#e9d2a7',
+          // Lime: l'unica tinta che non si pesta con i vicini di navbar
+          // (cene arancio, vini viola) ne' con le categorie dei grafici.
+          varie: '#e7afd9',
+          // Scorte sta accanto a Casa (azzurro) e Vestiti (rosa): il giallo
+          // caldo si stacca da entrambi, e Finanze (ambra) e' due voci piu'
+          // in la', abbastanza per non confondersi.
+          scorte: '#dfc99a',
+          vini: '#f1a8cd',
+          // Voce chiude la barra, dopo Vini (viola): un verde-acqua si
+          // stacca dal vicino e non ripete il menta dell'interfaccia.
+          voce: '#9de9ff',
+          diario: '#e6d3ad',
+          // Negozi chiude la barra, dopo Diario (grigio ardesia): un rosa
+          // corallo si stacca dal vicino, e Vestiti (fucsia) sta cinque
+          // voci piu' in la', abbastanza per non confondersi.
+          negozi: '#c4b8ea',
+        },
+      },
+
+      fontFamily: {
+        // Titoli tondi e amichevoli, testo caldo e leggibile.
+        titolo: ['var(--font-titolo)', 'system-ui', 'sans-serif'],
+        /* Il carattere del marchio: squadrato, spalle piatte, tagli a 45
+           gradi. E' quello che piu' somiglia alla scritta del logo fra
+           quelli provati (Orbitron, Quantico, Michroma, Chakra Petch,
+           Saira, Rajdhani, Exo): stessa «J» col gancio piatto, stessa
+           «A» senza punta, stessa gamba angolare della «R». Solo per i
+           titoli - a corpo piccolo un carattere cosi' si legge male. */
+        marchio: ['var(--font-marchio)', 'var(--font-titolo)', 'system-ui', 'sans-serif'],
+        testo: ['var(--font-testo)', 'system-ui', 'sans-serif'],
+      },
+
+      borderRadius: {
+        morbido: '1.25rem',
+        pillola: '999px',
+      },
+
+      boxShadow: {
+        carta: '0 8px 24px -8px rgba(0, 0, 0, .45)',
+        alzata: '0 16px 40px -12px rgba(0, 0, 0, .55)',
+        meta: 'inset 0 1px 0 rgba(255, 255, 255, .08)',
+
+        // Aloni colorati. Tre strati: un filo netto sul bordo, una luce
+        // vicina e una lontana. Serve a far sembrare le superfici accese
+        // invece che dipinte.
+        'luce-jarvis':  '0 0 0 1px rgba(58,216,255,.28), 0 0 22px -2px rgba(58,216,255,.45), 0 0 60px -14px rgba(40,142,206,.55)',
+        'luce-menta':   '0 0 0 1px rgba(157,233,255,.30), 0 0 18px -2px rgba(157,233,255,.42), 0 0 42px -6px rgba(157,233,255,.26)',
+        'luce-pesca':   '0 0 0 1px rgba(233,210,167,.30), 0 0 18px -2px rgba(233,210,167,.42), 0 0 42px -6px rgba(233,210,167,.26)',
+        'luce-lampone': '0 0 0 1px rgba(255,132,154,.30), 0 0 18px -2px rgba(255,132,154,.42), 0 0 42px -6px rgba(255,132,154,.26)',
+        'luce-limone':  '0 0 0 1px rgba(255,209,102,.30), 0 0 18px -2px rgba(255,209,102,.42), 0 0 42px -6px rgba(255,209,102,.26)',
+        'luce-salvia':  '0 0 0 1px rgba(176,230,178,.30), 0 0 18px -2px rgba(176,230,178,.42), 0 0 42px -6px rgba(176,230,178,.26)',
+        'luce-vini':    '0 0 0 1px rgba(167,139,250,.30), 0 0 18px -2px rgba(167,139,250,.40), 0 0 42px -6px rgba(167,139,250,.26)',
+
+        // Le quattro categorie di spesa, con gli stessi colori della NavBar.
+        'luce-casa':    '0 0 0 1px rgba(56,189,248,.30), 0 0 18px -2px rgba(56,189,248,.40), 0 0 42px -6px rgba(56,189,248,.26)',
+        'luce-vestiti': '0 0 0 1px rgba(244,114,182,.30), 0 0 18px -2px rgba(244,114,182,.40), 0 0 42px -6px rgba(244,114,182,.26)',
+        'luce-cene':    '0 0 0 1px rgba(251,146,60,.30), 0 0 18px -2px rgba(251,146,60,.40), 0 0 42px -6px rgba(251,146,60,.26)',
+        'luce-varie':   '0 0 0 1px rgba(163,230,53,.30), 0 0 18px -2px rgba(163,230,53,.40), 0 0 42px -6px rgba(163,230,53,.26)',
+      },
+
+      dropShadow: {
+        'testo-menta':   ['0 0 10px rgba(127,227,212,.55)', '0 0 28px rgba(127,227,212,.30)'],
+        'testo-pesca':   ['0 0 10px rgba(255,163,104,.55)', '0 0 28px rgba(255,163,104,.30)'],
+        'testo-lampone': ['0 0 10px rgba(255,107,138,.60)', '0 0 28px rgba(255,107,138,.32)'],
+        'testo-limone':  ['0 0 10px rgba(255,209,102,.55)', '0 0 28px rgba(255,209,102,.30)'],
+        'testo-salvia':  ['0 0 10px rgba(143,214,148,.55)', '0 0 28px rgba(143,214,148,.30)'],
+        'testo-vini':    ['0 0 10px rgba(167,139,250,.55)', '0 0 28px rgba(167,139,250,.30)'],
+        'testo-casa':    ['0 0 10px rgba(56,189,248,.55)',  '0 0 28px rgba(56,189,248,.30)'],
+        'testo-vestiti': ['0 0 10px rgba(244,114,182,.55)', '0 0 28px rgba(244,114,182,.30)'],
+        'testo-cene':    ['0 0 10px rgba(251,146,60,.55)',  '0 0 28px rgba(251,146,60,.30)'],
+        'testo-varie':   ['0 0 10px rgba(163,230,53,.55)',  '0 0 28px rgba(163,230,53,.30)'],
+      },
+
+      keyframes: {
+        // Micro-animazioni per icone e titoli. Tenute brevi: devono dare
+        // carattere, non far aspettare.
+        salterello: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-4px)' },
+        },
+        dondolo: {
+          '0%, 100%': { transform: 'rotate(-7deg)' },
+          '50%': { transform: 'rotate(7deg)' },
+        },
+        pulsazione: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.08)', opacity: '.85' },
+        },
+        entrataSu: {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        scintilla: {
+          '0%, 100%': { opacity: '.35', transform: 'scale(.85)' },
+          '50%': { opacity: '1', transform: 'scale(1)' },
+        },
+        scorrimento: {
+          from: { backgroundPosition: '200% 0' },
+          to: { backgroundPosition: '-200% 0' },
+        },
+
+        // Movimenti lenti, pensati per restare accesi sempre. Le prime
+        // versioni partivano solo al passaggio del mouse: sul telefono,
+        // dove l'app si usa davvero, non si muoveva niente.
+        respiro: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.06)' },
+        },
+        cullata: {
+          '0%, 100%': { transform: 'rotate(-2.5deg)' },
+          '50%': { transform: 'rotate(2.5deg)' },
+        },
+        rotola: {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
+        sportello: {
+          '0%, 62%, 100%': { transform: 'perspective(44px) rotateY(0deg)' },
+          '22%, 44%': { transform: 'perspective(44px) rotateY(-22deg)' },
+        },
+        // Un battito ogni tanto, non un lampeggio continuo.
+        battito: {
+          '0%, 88%, 100%': { transform: 'scale(1)' },
+          '92%': { transform: 'scale(1.18)' },
+          '96%': { transform: 'scale(.96)' },
+        },
+        // L'alone che si accende e si spegne piano, come una lampada.
+        // Gli aloni di fondo si spostano lentamente: la pagina non e'
+        // mai del tutto ferma, ma non si nota finche' non la guardi.
+        deriva: {
+          from: { transform: 'translate3d(-1.5%, -1%, 0) scale(1)' },
+          to: { transform: 'translate3d(1.5%, 1.5%, 0) scale(1.08)' },
+        },
+        // La sfumatura che attraversa i titoli grandi.
+        sfumatura: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+      },
+
+      animation: {
+        salterello: 'salterello 1.6s ease-in-out infinite',
+        dondolo: 'dondolo 2.2s ease-in-out infinite',
+        pulsazione: 'pulsazione 2s ease-in-out infinite',
+        entrataSu: 'entrataSu .35s ease-out both',
+        scintilla: 'scintilla 1.8s ease-in-out infinite',
+        scorrimento: 'scorrimento 1.4s linear infinite',
+        respiro: 'respiro 3.6s ease-in-out infinite',
+        cullata: 'cullata 3.2s ease-in-out infinite',
+        rotola: 'rotola 7s linear infinite',
+        sportello: 'sportello 7s ease-in-out infinite',
+        battito: 'battito 5s ease-in-out infinite',
+        deriva: 'deriva 26s ease-in-out infinite alternate',
+        sfumatura: 'sfumatura 9s ease-in-out infinite',
+      },
+    },
+  },
+  plugins: [],
+};
+
+
+════════════════════════════════════════════════════════════════════
+   2.  FILE: styles/globals.css   (245 righe)
+════════════════════════════════════════════════════════════════════
+
+/* styles/globals.css — quello che resta dei fogli di stile vecchi.
+ *
+ * Era lungo 1354 righe con 320 !important, accumulati a strati: l'editor
+ * con cui l'app era stata iniziata, poi una serie di toppe ("HARD FIX",
+ * "SAFE MODE", "LOGIN PERFORMANCE PATCH") scritte una sopra l'altra, a
+ * volte la stessa tre o quattro volte.
+ *
+ * Di 124 classi nominate qui dentro, 12 esistevano ancora nel codice.
+ * Tutto il resto parlava di pagine, banner, video e bottoni cancellati
+ * da un pezzo: regole che il browser leggeva a ogni caricamento senza
+ * poter mai applicare.
+ *
+ * Oggi ogni pagina sta dentro .jarvis-ui (la classe e' sulla shell in
+ * pages/_app.js, cosi' nessuna pagina puo' dimenticarsela) e si veste
+ * con Tailwind e components/ui. Qui restano tre cose e basta:
+ * il reset, lo sfondo animato dell'app e la tipografia dei titoli.
+ *
+ * Tre sistemi di sfondo convivevano in questo file, e due non si
+ * vedevano: il gradiente di .app-shell e `body { background: var(--bg-petrol) }`
+ * erano annullati piu' in basso da due `background: transparent !important`
+ * scritti mesi dopo. Restava in piedi solo il crossfade verde/blu di
+ * body::before/::after. Ora c'e' scritto solo quello.
+ */
+
+/* ── Reset ──────────────────────────────────────────────────────────
+ * Tailwind gira con preflight: false (altrimenti azzererebbe le pagine
+ * vecchie), quindi il minimo indispensabile lo mettiamo qui.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #__next { min-height: 100%; width: 100%; max-width: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video { max-width: 100%; height: auto; }
+
+/* ── Transizioni ────────────────────────────────────────────────────
+ * Il file originale spegneva *ogni* transizione e animazione del sito
+ * con `*, *::before, *::after { transition: none !important }` per far
+ * partire prima la pagina di accesso. Spegneva anche tutte le altre.
+ * Qui resta solo il rispetto di prefers-reduced-motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Variabili ──────────────────────────────────────────────────────
+ * Di 30 che ce n'erano, 24 non le leggeva nessuno. Queste sei sono
+ * quelle ancora citate da una regola viva.
+ */
+:root {
+  --text-1: #e6f1ff;
+
+  /* titoli: scalano con la larghezza senza media query */
+  --t-h1: clamp(22px, 4.4vw, 34px);
+  --t-h2: clamp(18px, 3.6vw, 28px);
+  --t-h3: clamp(16px, 3.2vw, 22px);
+  --lh-head: 1.28;
+
+  /* lo sfondo */
+  --petrol-green-1: #0F5E5E;
+  --petrol-green-2: #0A3D3F;
+  --petrol-blue-1:  #004E64;
+  --petrol-blue-2:  #0B3B4B;
+}
+
+/* ── Lo sfondo dell'app ─────────────────────────────────────────────
+ * Due strati fissi sotto a tutto (z-index: -1), uno verde e uno blu,
+ * che si alternano in dissolvenza. html sotto tiene il colore pieno,
+ * cosi' durante il rubber-band scroll di iOS non si vede il bianco.
+ */
+html { background-color: #0b2b31; }
+
+body {
+  /* se un contenitore usa ::before con z-index negativi, questo isola
+     gli strati e li tiene sopra lo sfondo */
+  isolation: isolate;
+  overflow-x: hidden;
+}
+
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-attachment: fixed;
+  will-change: opacity, background-position;
+}
+
+body::before {
+  background:
+    radial-gradient(80% 120% at 20% 20%, var(--petrol-green-1) 0%, var(--petrol-green-2) 60%, #062A2F 100%),
+    linear-gradient(135deg, var(--petrol-green-1), var(--petrol-green-2));
+  background-size: 160% 160%, 160% 160%;
+  background-position: 0% 0%, 0% 100%;
+  opacity: 1;
+  animation:
+    petroMove 22s ease-in-out infinite alternate,
+    petroFadeGreen 10s ease-in-out infinite alternate;
+}
+
+body::after {
+  background:
+    radial-gradient(85% 120% at 80% 80%, var(--petrol-blue-1) 0%, var(--petrol-blue-2) 60%, #04232A 100%),
+    linear-gradient(135deg, var(--petrol-blue-1), var(--petrol-blue-2));
+  background-size: 160% 160%, 160% 160%;
+  background-position: 100% 100%, 100% 0%;
+  opacity: 0;
+  animation:
+    petroMove 22s ease-in-out infinite alternate,
+    petroFadeBlue 10s ease-in-out infinite alternate;
+}
+
+@keyframes petroMove {
+  0%   { background-position: 0% 0%,     0% 100%; }
+  100% { background-position: 100% 100%, 100% 0%; }
+}
+@keyframes petroFadeGreen { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes petroFadeBlue  { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { opacity: 1; }
+  body::after  { opacity: 0; }
+}
+
+/* ── La shell ───────────────────────────────────────────────────────
+ * .app-shell aveva un suo gradiente con due animazioni (petrolDrift e
+ * petrolPulse): un terzo sfondo, cancellato piu' in basso nello stesso
+ * file da `background: transparent !important`. Sono andati via tutti
+ * e tre. Resta il velo chiaro, che e' l'unica cosa che si vedeva.
+ *
+ * position: fixed e non absolute: su una pagina lunga l'inset: 0 di un
+ * figlio assoluto si allunga per tutta l'altezza del documento, e il
+ * gradiente si vedeva finire a meta' schermo.
+ */
+.app-shell {
+  position: relative;
+  min-height: 100svh;
+  color: var(--text-1);
+}
+
+/* Le schermate d'ingresso stanno sul nero del marchio, non sul petrolio
+   dell'app: il logo e' nato su quel fondo. Il velo chiaro qui sotto, in
+   fusione «screen», schiarisce tutto di un paio di toni - giusto sulle
+   pagine, sbagliato dove il nero deve essere nero. */
+.schermo-marchio { background: #000; }
+.schermo-marchio::before { display: none; }
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 900px at 50% 46%, rgba(255,255,255,.10) 0%, rgba(255,255,255,.04) 40%, transparent 65%),
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,.18) 90%, rgba(0,0,0,.35) 100%);
+  mix-blend-mode: screen;
+  animation: petrolPulse 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes petrolPulse {
+  0%   { opacity: .74; transform: scale(.985); }
+  100% { opacity: 1;   transform: scale(1.065); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before { animation: none; }
+}
+
+/* ── Impaginazione e titoli ─────────────────────────────────────────
+ * Con preflight: false i titoli non hanno reset, quindi margini e corpo
+ * glieli diamo qui: components/ui/Titolo ci conta sopra.
+ *
+ * Qui c'erano anche .mt-2, .mb-4, .p-4, .rounded-2xl e .text-right,
+ * cioe' nomi che Tailwind usa per conto suo. Non facevano danni solo
+ * perche' Tailwind viene caricato dopo e vince per ordine: una trappola
+ * per chi un giorno avesse cambiato l'ordine degli import. Via anche loro.
+ */
+.page-container { max-width: 1200px; margin: 0 auto; padding: clamp(16px, 3vw, 28px); }
+
+h1, h2, h3 { margin: 0 0 .9rem 0; line-height: var(--lh-head); color: var(--text-1); }
+h1 { font-size: var(--t-h1); }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); }
+
+/* Un'ultima nota, per chi legge questo file fra sei mesi.
+ *
+ * Qui sotto c'erano una dozzina di regole intestate a
+ * html[data-route="/login"], html[data-route="/auth/login"] e
+ * html[data-route="/signin"]: tre indirizzi, di cui due inesistenti,
+ * ripetuti quattro volte con contenuto quasi uguale. Spegnevano
+ * animazioni, sfumature, sfocature e — con `display: none !important` —
+ * ogni video sulla pagina di accesso, in nome della velocita'.
+ *
+ * Dicevano la verita' su una schermata che non c'e' piu': oggi
+ * l'accesso e' components/Accesso.jsx, e il suo video di sfondo quelle
+ * regole lo facevano sparire.
+ *
+ * Le ultime ad andarsene sono state quelle di /liste-prodotti: un
+ * blocco `body.lp-route` da venti righe con sei !important contro
+ * l'overflow orizzontale, e tre regole che nascondevano i <video> dei
+ * bottoni "Carica scontrino" e "Vocale Lista". In tutta l'app non c'e'
+ * piu' un solo tag <video>, ne' quei bottoni. La classe lp-route e
+ * l'attributo data-route che le accendevano sono spariti da _app.js.
+ */
+
+/* ── L'alone della pagina di accesso ────────────────────────────────
+ * Al posto del video.
+ *
+ * Sotto il velo di quella pagina del filmato si vedeva questo e basta:
+ * una luce calda al centro che si allarga e si stringe piano. Tre
+ * megabyte e ottocento per un alone dorato. Qui l'alone c'e' uguale e
+ * non si scarica niente: parte subito, anche con la rete lenta, anche
+ * la prima volta.
+ *
+ * `prefers-reduced-motion` ferma l'animazione piu' in alto in questo
+ * file, e resta l'alone fermo: a chi il movimento da' fastidio la
+ * pagina appare comunque come deve.
+ */
+/* Il fondo, che copre tutto lo schermo e non lascia bande nere: tre
+   sorgenti di luce ferme, in alto, in basso e al centro. */
+.fondo-accesso {
+  background:
+    radial-gradient(90% 55% at 50% 42%, rgba(255,176,94,.16) 0%, transparent 72%),
+    radial-gradient(85% 60% at 12% 4%, rgba(127,227,212,.16) 0%, transparent 70%),
+    radial-gradient(90% 65% at 88% 100%, rgba(255,107,138,.13) 0%, transparent 72%),
+    linear-gradient(170deg, #0b2f31 0%, #072021 52%, #0a2b2e 100%);
+}
+
+/* L'alone che si muove, sopra al fondo: e' la parte che del video si
+   vedeva davvero sotto il velo. */
+.assolve-oro {
+  background:
+    radial-gradient(closest-side, rgba(255,193,110,.34) 0%, rgba(255,150,80,.18) 45%, transparent 78%),
+    radial-gradient(closest-side at 62% 38%, rgba(127,227,212,.20) 0%, transparent 70%);
+  filter: blur(54px);
+  animation: aloneOro 13s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes aloneOro {
+  0%   { opacity: .60; transform: translate(-50%, -50%) scale(.95) rotate(0deg); }
+  100% { opacity: .95; transform: translate(-50%, -50%) scale(1.25) rotate(8deg); }
+}
+
+
+════════════════════════════════════════════════════════════════════
+   3.  FILE: styles/ui.css   (281 righe)
+════════════════════════════════════════════════════════════════════
+
+/* styles/ui.css — fondamenta della nuova interfaccia.
+ *
+ * Caricato DOPO globals.css in _app.js, così può neutralizzare le regole
+ * legacy dentro lo scope .jarvis-ui senza toccare le pagine non ancora
+ * migrate.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Scope pulito ──────────────────────────────────────────────────
+ * Qui c'era un blocco con due !important che annullava, dentro
+ * .jarvis-ui, il `text-shadow` e il `letter-spacing` che globals.css
+ * applicava a ogni div, span, p e label dell'app. Serviva finche' le
+ * due cose convivevano.
+ *
+ * Ora quelle regole in globals.css non ci sono piu' e .jarvis-ui sta
+ * sulla shell in _app.js, quindi non c'e' piu' niente da annullare:
+ * il blocco e' sparito insieme a loro.
+ */
+
+/* Dentro @layer base perché Tailwind ordina base < components < utilities:
+ * così queste regole puliscono il legacy ma qualunque utility (text-menta,
+ * font-titolo...) resta sopra e vince senza bisogno di !important.
+ */
+@layer base {
+  .jarvis-ui {
+    color: theme('colors.crema');
+    font-family: theme('fontFamily.testo');
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* globals.css riga 175 assegna un colore fisso direttamente a span, div, p,
+   * label, td, th e a. Essendo scritto sull'elemento, batte l'ereditarietà:
+   * un text-menta sul contenitore non arrivava mai al testo dentro.
+   * :where() azzera la specificità, quindi questa regola non interferisce
+   * con le utility.
+   */
+  .jarvis-ui :where(p, span, div, label, td, th, a, li, strong, em, small) {
+    color: inherit;
+    line-height: inherit;
+  }
+
+  .jarvis-ui :where(h1, h2, h3, h4) {
+    font-family: theme('fontFamily.titolo');
+    line-height: 1.15;
+    margin: 0;
+    color: inherit;
+  }
+
+  .jarvis-ui :where(p) {
+    margin: 0;
+  }
+
+  .jarvis-ui :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Liste: il reset di Tailwind e' spento, quindi i pallini del browser
+   * tornano fuori anche dove la lista serve solo a dare struttura. */
+  .jarvis-ui :where(ul, ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Le frecce su/giu' dei campi numerici coprivano il suffisso "€".
+   * Tanto l'importo si scrive, non si incrementa di uno alla volta. */
+  .jarvis-ui input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .jarvis-ui input[type='number']::-webkit-outer-spin-button,
+  .jarvis-ui input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Il calendarietto dei campi data e' nero su fondo scuro: invertito
+   * si vede, e assume il colore del testo intorno. */
+  .jarvis-ui input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: .55;
+    cursor: pointer;
+  }
+  .jarvis-ui input[type='date']::-webkit-calendar-picker-indicator:hover {
+    opacity: .9;
+  }
+}
+
+/* ── Componenti ricorrenti ────────────────────────────────────────── */
+
+@layer components {
+  /* Superficie vetrata, la base di quasi tutto */
+  .carta {
+    @apply rounded-morbido border border-white/10 bg-white/[.06] shadow-carta backdrop-blur-sm;
+  }
+
+  /* Pastiglia dell'icona: oltre al colore ha un alone che respira.
+   * Il colore arriva da fuori con le utility (bg-menta/15 text-menta),
+   * qui c'e' solo la forma e la luce. */
+  .lucina {
+    @apply relative grid place-items-center;
+    border-radius: 0;
+    /* Spalle tagliate a 45 gradi, le stesse delle lettere del marchio.
+     * La pastiglia tonda diceva «app gentile»; questa dice «macchina». */
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+    /* La luce la fa il filtro e non un alone sotto, per un motivo
+     * preciso: clip-path taglia TUTTO quello che esce dalla sagoma -
+     * pseudo-elementi e ombre comprese - mentre drop-shadow si applica
+     * dopo il taglio e segue il profilo spezzato. Provato: con l'alone
+     * di prima la visiera restava spenta. */
+    filter:
+      drop-shadow(0 0 5px currentColor)
+      drop-shadow(0 0 14px currentColor);
+  }
+  /* Il segno dentro la visiera: tratto squadrato invece che arrotondato.
+   * Le icone arrivano da lucide con strokeLinecap="round" scritto
+   * nell'attributo; il CSS vince sull'attributo di presentazione, cosi'
+   * una regola sola le squadra tutte senza toccare quattordici pagine. */
+  .lucina svg {
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+
+  /* L'intestazione come banner: una fascia, non tre righe appoggiate
+   * sul fondo. La luce e' quella del marchio e non il colore della
+   * sezione - quello resta nella visiera e nella barra, e un banner
+   * che cambia colore a ogni pagina rimetterebbe l'arcobaleno che
+   * abbiamo appena tolto dai titoli.
+   *
+   * Niente clip-path qui, anche se il taglio starebbe bene: taglierebbe
+   * anche il bagliore della visiera che ci sta dentro, e sul bordo
+   * sinistro si vedrebbe la luce mozzata di netto. L'angolo tagliato lo
+   * fa il triangolo in basso a destra, che non tocca i figli. */
+  .testata {
+    position: relative;
+    isolation: isolate;
+    padding: .9rem 1.6rem .9rem 1rem;
+    background: linear-gradient(
+      100deg,
+      rgba(58, 216, 255, .13),
+      rgba(40, 142, 206, .05) 58%,
+      transparent 92%
+    );
+  }
+  .testata::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #3ad8ff, rgba(58, 216, 255, .12));
+    box-shadow: 0 0 10px rgba(58, 216, 255, .55);
+  }
+  .testata::after {
+    content: '';
+    position: absolute;
+    right: 0; bottom: 0;
+    border: 9px solid transparent;
+    border-right-color: #3ad8ff;
+    border-bottom-color: #3ad8ff;
+    opacity: .5;
+  }
+
+  /* La linguetta di una scheda apribile. Il triangolino di sistema va
+   * tolto in due modi: list-style per i browser nuovi, il marcatore
+   * -webkit per Safari, che il primo lo ignora ancora. */
+  .apribile > summary {
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+  }
+  .apribile > summary::-webkit-details-marker { display: none; }
+  .apribile > summary:focus-visible {
+    outline: 2px solid rgba(58, 216, 255, .7);
+    outline-offset: 2px;
+  }
+  .apribile > summary .freccia { transition: transform .22s ease; }
+  .apribile[open] > summary .freccia { transform: rotate(180deg); }
+
+  /* Area toccabile comoda sul telefono: 44px è il minimo consigliato */
+  .tocco {
+    @apply min-h-[44px] min-w-[44px] select-none;
+  }
+
+  /* Anello di focus visibile, uguale ovunque */
+  .anello {
+    @apply outline-none ring-offset-0 focus-visible:ring-2 focus-visible:ring-menta/70;
+  }
+}
+
+/* ── Luce di fondo ──────────────────────────────────────────────────
+ * Lo sfondo dell'app e' una sfumatura verticale piatta: su una pagina
+ * lunga diventa una lastra. Due aloni morbidi, uno menta in alto a
+ * sinistra e uno pesca a destra, le danno profondita' senza disegnare
+ * niente — nessun canvas, nessuna animazione, nessun costo.
+ */
+/* isolation: isolate crea un contesto di impilamento proprio. Senza,
+ * lo z-index -1 finisce nel contesto della radice e viene coperto dallo
+ * sfondo del body, che si dipinge dopo: l'alone c'era ma non si vedeva. */
+.alone {
+  position: relative;
+  isolation: isolate;
+}
+
+.alone::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(54rem 30rem at 8% -4%,  rgba(127, 227, 212, .30), transparent 62%),
+    radial-gradient(44rem 26rem at 96% 2%,  rgba(255, 163, 104, .24), transparent 60%),
+    radial-gradient(40rem 26rem at 88% 52%, rgba(167, 139, 250, .16), transparent 62%),
+    radial-gradient(44rem 30rem at 6% 72%,  rgba(255, 107, 138, .14), transparent 62%),
+    radial-gradient(48rem 32rem at 50% 108%,rgba(143, 214, 148, .18), transparent 62%);
+  animation: deriva 26s ease-in-out infinite alternate;
+}
+
+/* ── Titolo con la sfumatura che lo attraversa ─────────────────────
+ * Il colore e' sul testo, non dietro: background-clip: text.
+ * La regola di pulizia qui sopra usa :where(), che ha specificita'
+ * zero, quindi questo color: transparent passa senza !important.
+ */
+/* La stessa cosa, ma nei colori del marchio: dove c'e' il logo, il
+   titolo arcobaleno (menta, pesca, lampone) litigherebbe con l'azzurro
+   invece di accompagnarlo. */
+.titolo-marchio {
+  background-image: linear-gradient(
+    100deg,
+    #3ad8ff 0%, #9df4ff 20%, #ffffff 40%, #9df4ff 62%, #288ece 82%, #3ad8ff 100%
+  );
+  background-size: 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sfumatura 9s ease-in-out infinite;
+  /* Il bagliore del logo. Dev'essere drop-shadow e non text-shadow:
+   * il testo qui e' trasparente con la sfumatura ritagliata dentro, e
+   * un'ombra di testo si vedrebbe come un doppione pieno dietro le
+   * lettere invece che come luce. */
+  filter:
+    drop-shadow(0 0 9px rgba(58, 216, 255, .42))
+    drop-shadow(0 0 26px rgba(40, 142, 206, .3));
+}
+
+/* ── Rispetto delle preferenze di movimento ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-ui *,
+  .jarvis-ui *::before,
+  .jarvis-ui *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ── Keyframes delle icone disegnate ──────────────────────────────
+ * Stanno qui e non in <style jsx> perché styled-jsx rinomina i
+ * keyframes per isolarli, e le animazioni arbitrarie di Tailwind
+ * (animate-[scansione_...]) non li troverebbero più.
+ */
+
+@keyframes scansione {
+  0%, 100% { transform: translateY(-5px); opacity: .25; }
+  50%      { transform: translateY(5px);  opacity: .9; }
+}
+
+/* La monetina cade ogni tanto, non di continuo: sta dentro il primo
+   quarto del ciclo e per il resto resta invisibile. */
+@keyframes moneta {
+  0%        { transform: translateY(-5px); opacity: 0; }
+  7%        { opacity: 1; }
+  22%       { transform: translateY(4px);  opacity: 1; }
+  30%, 100% { transform: translateY(6px);  opacity: 0; }
+}
+
+
+════════════════════════════════════════════════════════════════════
+   4.  FILE: styles/vetro.css   (381 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ─────────────────────────────────────────────────────────────────
+   IL DISPLAY DI VETRO
+   Il foglio di stile della home nuova, scritto da Gaetano.
+
+   Due cose sole sono cambiate rispetto al suo file:
+     - i caratteri non sono piu' incorporati in base64 (325 KB dentro
+       l'HTML) ma stanno in /public/vetro/fonts come woff2: 113 KB,
+       e per giunta il browser li tiene in cache fra una pagina e
+       l'altra invece di riscaricarli con la pagina ogni volta;
+     - il marchio era un PNG da 377 KB dentro il CSS, adesso e' un
+       webp da 25 KB in /public/vetro/marchio.webp.
+   In tutto: da 1037 KB in un file solo a 152 KB di file separati.
+
+   Le quattro correzioni sono in fondo, nel blocco «correzioni».
+   ───────────────────────────────────────────────────────────────── */
+
+
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('/vetro/fonts/Poppins-400.woff2') format('woff2')}@font-face{font-family:'Space';font-style:normal;font-weight:400;font-display:swap;src:url('/vetro/fonts/Space-400.woff2') format('woff2')}@font-face{font-family:'Space';font-style:normal;font-weight:700;font-display:swap;src:url('/vetro/fonts/Space-700.woff2') format('woff2')}
+.vetro{color-scheme:dark;--bg:#02070f;--panel:#08131e;--panel2:#0b1c2a;--line:#1d3447;--cyan:#3ad8ff;--ice:#9df4ff;--blue:#288ece;--text:#eaf6ff;--muted:#91a7bb;--green:#63e6b1;--gold:#ffd166;--red:#ff849a;--radius:17px}.vetro *{box-sizing:border-box}.vetro{background:var(--bg);height:100%}.vetro{margin:0;min-height:100%;font:13px Poppins,system-ui,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 16%,#10334855,transparent 58%),var(--bg);overflow-x:hidden}.vetro button,.vetro input{font:inherit}.vetro button{border:none;cursor:pointer;color:inherit}.vetro button:focus-visible,.vetro input:focus-visible{outline:2px solid var(--ice);outline-offset:3px}.vetro button:hover{filter:brightness(1.12)}.vetro h1,.vetro h2,.vetro h3,.vetro p{margin:0}.vetro svg{display:block;flex-shrink:0}.vetro img{display:block}.vetro .hidden{display:none!important}.vetro .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.vetro .num{font-family:Space,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.03em}.vetro .muted{color:var(--muted)}.vetro .mini{font-size:10px;color:var(--muted)}.vetro .glow{color:transparent;background:linear-gradient(108deg,#3ad8ff,#9df4ff 28%,#fff 45%,#9df4ff 62%,#3ad8ff);background-size:190% 100%;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 7px #3ad8ff6a) drop-shadow(0 0 19px #288ece44);animation:sheen 9s ease infinite}@keyframes sheen{0%,100%{background-position:0 0}50%{background-position:100% 0}}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes ring{0%,100%{filter:drop-shadow(0 0 4px #3ad8ff55)}50%{filter:drop-shadow(0 0 13px #3ad8ffbc)}}@keyframes drift{to{stroke-dashoffset:-1000}}@keyframes dotPulse{0%,100%{opacity:.3}50%{opacity:1}}.vetro .app{max-width:1220px;margin:0 auto;padding:18px 26px 36px;min-height:100dvh}.vetro .top{height:74px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:21px;border-bottom:1px solid #3ad8ff15;position:relative}.vetro .brand{justify-self:center;display:grid;place-items:center;overflow:hidden;width:190px;height:70px;position:relative}.vetro .brand img{width:190px;height:190px;object-fit:contain;position:absolute;top:-62px;left:0;mix-blend-mode:screen}.vetro .avatar{justify-self:end;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3ad8ff22,#06121c);border:1px solid #3ad8ff45;display:grid;place-items:center;color:var(--ice);font:700 16px Space}.vetro .time{font-size:11px;color:var(--muted);white-space:nowrap}.vetro .time b{display:block;color:var(--text);font:700 13px Space;letter-spacing:.02em}.vetro .heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;gap:12px}.vetro .heading h1{font:700 clamp(1.6rem,3vw,2.1rem)/1.1 Space;letter-spacing:-.02em}.vetro .heading p{color:var(--muted);font-size:11px;margin-top:6px}.vetro .live{color:#86e6cf;font-size:10px;display:flex;align-items:center;gap:7px;white-space:nowrap;margin-bottom:4px}.vetro .live i{display:block;width:6px;height:6px;border-radius:100%;background:#7fe3d4;box-shadow:0 0 8px #7fe3d4}.vetro .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.vetro .panel{position:relative;background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #8bc8ff1b;border-radius:var(--radius);box-shadow:0 10px 24px #0003;padding:17px;min-width:0}.vetro .panel.accent:before{content:"";position:absolute;top:-1px;left:18px;width:40%;height:1px;background:linear-gradient(90deg,var(--tinta),transparent);filter:drop-shadow(0 0 6px var(--tinta))}.vetro .metric{display:grid;gap:10px}.vetro .met-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.vetro .vis{--tinta:var(--cyan);width:34px;height:34px;display:grid;place-items:center;color:var(--tinta);position:relative;flex:0 0 34px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tinta) 40%,transparent))}.vetro .vis:before{content:"";position:absolute;inset:0;clip-path:polygon(25% 0,100% 0,100% 75%,75% 100%,0 100%,0 25%);background:color-mix(in srgb,var(--tinta) 13%,transparent);border:1px solid color-mix(in srgb,var(--tinta) 27%,transparent)}.vetro .vis svg{width:19px;height:19px;position:relative}.vetro .metric b{font:700 clamp(25px,3vw,34px)/1.05 Space;letter-spacing:-.03em}.vetro .metric .mini .focus{color:var(--green)}.vetro .metric .mini .attention{color:var(--gold)}.vetro .budget-bar{height:5px;border-radius:4px;overflow:hidden;background:#fff1;position:relative}.vetro .budget-bar>i{display:block;width:64%;height:100%;background:linear-gradient(90deg,#288ece,#3ad8ff);border-radius:4px;box-shadow:0 0 13px #3ad8ff}.vetro .hub-zone{display:grid;place-items:center;position:relative;min-height:190px;margin:10px auto 13px;overflow:visible}.vetro .hub-zone:before,.vetro .hub-zone:after{content:"";position:absolute;top:50%;height:1px;width:calc(50% - 105px);background:linear-gradient(90deg,transparent,#3ad8ff28);pointer-events:none}.vetro .hub-zone:before{left:0}.vetro .hub-zone:after{right:0;transform:rotate(180deg)}.vetro .hub-button{position:relative;width:158px;height:158px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#3ad8ff20,#04131c 60%,#030b13 79%);border:1px solid #3ad8ff70;box-shadow:0 0 25px #3ad8ff22,inset 0 0 20px #3ad8ff18;transition:transform .28s,box-shadow .3s;isolation:isolate;animation:ring 3.5s ease-in-out infinite}.vetro .hub-button:hover{transform:scale(1.035);box-shadow:0 0 35px #3ad8ff36,inset 0 0 30px #3ad8ff25}.vetro .hub-button:before{content:"";position:absolute;inset:8px;border:1px dashed #3ad8ff55;border-radius:50%;z-index:-1}.vetro .hub-button:after{content:"";position:absolute;inset:18px;border:1px solid #3ad8ff2d;border-radius:50%;z-index:-1}.vetro .hub-core{display:grid;place-items:center;gap:5px;max-width:100%;padding:12px}.vetro .hub-eyes{width:78px;height:27px;color:var(--ice);filter:drop-shadow(0 0 5px #3ad8ff) drop-shadow(0 0 14px #288ece);overflow:visible}.vetro .hub-name{font:700 20px Space;letter-spacing:.05em;color:var(--ice);filter:drop-shadow(0 0 7px #3ad8ff)}.vetro .hub-hint{font-size:9px;color:#a6c4d2;letter-spacing:.015em}.vetro .hub-tick{position:absolute;width:5px;height:5px;border-radius:50%;background:#7deeff;box-shadow:0 0 10px #3ad8ff;top:11px;left:calc(50% - 2.5px)}.vetro .content{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}.vetro .full{grid-column:1/-1}.vetro .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.vetro .panel-head .title{display:flex;align-items:center;gap:9px}.vetro .panel-head h2{font:700 17px Space;letter-spacing:-.02em}.vetro .panel-head p{font-size:10px;color:var(--muted);margin-top:3px}.vetro .link{display:flex;align-items:center;gap:6px;background:transparent;color:var(--cyan);font-size:11px;padding:8px 0;white-space:nowrap}.vetro .list{display:grid}.vetro .row{display:flex;align-items:center;gap:11px;min-height:48px;padding:8px 0;border-bottom:1px solid #a7cfec13}.vetro .row:last-child{border-bottom:0}.vetro .row .details{min-width:0;flex:1}.vetro .row h3{font-size:12px;font-weight:400;line-height:1.3}.vetro .row p{font-size:10px;color:var(--muted);margin-top:4px}.vetro .check{width:17px;height:17px;border-radius:4px;border:1px solid #51768b;background:transparent;color:#031518;display:grid;place-items:center;padding:0;flex:0 0 17px}.vetro .check.done{background:var(--green);border-color:var(--green);font-weight:700}.vetro .row.done h3{text-decoration:line-through;color:var(--muted)}.vetro .chip{padding:4px 8px;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 7%,transparent);border:1px solid color-mix(in srgb,var(--tinta) 22%,transparent);border-radius:6px;font-size:10px;white-space:nowrap}.vetro .stock-line{width:70px;height:5px;background:#fff1;border-radius:3px;overflow:hidden}.vetro .stock-line i{height:100%;width:var(--value);display:block;background:var(--tinta);border-radius:3px}.vetro .money{font:700 15px Space;white-space:nowrap}.vetro .small-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.vetro .action{background:var(--panel);border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;color:var(--text);font-size:11px}.vetro .action svg{color:var(--cyan);width:17px;height:17px}.vetro .note{font-size:10px;color:#73889a;text-align:center;padding:17px 0 0}.vetro .section-page{animation:rise .25s ease both}.vetro .section-page .section-head{display:flex;align-items:center;gap:13px;background:linear-gradient(90deg,#163d59,#091622);border:1px solid #3ad8ff33;border-left:2px solid var(--cyan);border-radius:0 14px 14px 0;padding:19px;margin-bottom:17px;box-shadow:0 0 23px #288ece24}.vetro .section-head .vis{width:48px;height:48px;flex-basis:48px}.vetro .section-head .vis svg{width:27px;height:27px}.vetro .section-head h1{font:700 clamp(23px,5vw,36px)/1.15 Space;text-transform:uppercase}.vetro .back{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--cyan);padding:8px 0;margin-bottom:10px;font-size:12px}.vetro .section-action{margin-top:15px;background:#3ad8ff;color:#021018;padding:11px 15px;border-radius:10px;font-weight:700}.vetro .section-hub{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:65px;height:65px;border-radius:50%;background:radial-gradient(circle,#143c4b,#041019);border:1px solid #3ad8ff8a;box-shadow:0 0 23px #3ad8ff44;color:var(--ice);display:grid;place-items:center;font:700 12px Space}.vetro .section-hub svg{width:39px;height:14px;filter:drop-shadow(0 0 6px #3ad8ff)}
+/* Holographic navigation — appears over the dashboard, no separate page. */
+.vetro .overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0000;opacity:0;visibility:hidden;pointer-events:none;transition:background .38s,opacity .38s,visibility .38s;overflow:hidden}.vetro .overlay.open{background:rgba(0,7,13,.83);opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(1.7px)}.vetro .menu-shell{width:min(660px,100%);height:min(820px,100dvh);display:flex;flex-direction:column;position:relative;padding:14px 12px 12px}.vetro .menu-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;padding:3px 6px;opacity:0;transform:translateY(-8px);transition:.3s;transition-delay:60ms}.vetro .overlay.open .menu-top{opacity:1;transform:translateY(0)}.vetro .menu-top h2{font:700 17px Space;color:#ccf7ff;letter-spacing:.02em}.vetro .menu-top p{font-size:10px;color:#91acbd;margin-top:3px}.vetro .close{height:35px;width:35px;display:grid;place-items:center;background:#071c2b;border:1px solid #3ad8ff55;border-radius:9px;color:var(--ice);font-size:21px;line-height:1}.vetro .network{position:relative;flex:1;min-height:0;margin:0 2px 6px;isolation:isolate}.vetro .network-glow{position:absolute;inset:4% 2%;z-index:-1;background:radial-gradient(ellipse at 50% 51%,#096d9540,transparent 57%);opacity:0;transform:scale(.3);transition:transform .65s,opacity .5s}.vetro .overlay.open .network-glow{opacity:1;transform:scale(1)}.vetro .network-grid{position:absolute;inset:0;z-index:-2;background:linear-gradient(#3ad8ff06 1px,transparent 1px),linear-gradient(90deg,#3ad8ff06 1px,transparent 1px);background-size:31px 31px;mask-image:radial-gradient(ellipse,black,transparent 70%);opacity:0;transition:.4s}.vetro .overlay.open .network-grid{opacity:1}.vetro .wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .55s;transition-delay:.10s;z-index:0;pointer-events:none}.vetro .overlay.open .wires{opacity:1}.vetro .wire{stroke:#3ad8ff;stroke-width:1.25;stroke-opacity:.35;vector-effect:non-scaling-stroke;fill:none;filter:drop-shadow(0 0 3px #3ad8ff85)}.vetro .wire.perimeter{stroke-opacity:.2}.vetro .wire.alt{stroke:#5ca4c8;stroke-opacity:.17;stroke-width:.7}.vetro .wire.flow{stroke-opacity:.65;stroke-dasharray:3 89;stroke-width:1.8;animation:drift 13s linear infinite;filter:drop-shadow(0 0 7px #9df4ff)}.vetro .wire-dot{fill:#8beaff;opacity:.7;filter:drop-shadow(0 0 5px #3ad8ff);animation:dotPulse 3s ease-in-out infinite}.vetro .node{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%) scale(.12);opacity:0;display:grid;justify-items:center;gap:5px;z-index:3;width:var(--node-width,88px);padding:0;background:transparent;color:var(--tinta);transition:left .7s cubic-bezier(.16,.88,.25,1.08),top .7s cubic-bezier(.16,.88,.25,1.08),transform .55s cubic-bezier(.2,.8,.2,1.1),opacity .35s;transition-delay:calc(var(--n)*25ms);pointer-events:none;transform-origin:center center}.vetro .overlay.open .node{left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}.vetro .node{--disc-size:clamp(43px,8.4vw,66px);height:var(--disc-size)}.vetro .node-disc{display:grid;place-items:center;width:var(--disc-size);height:var(--disc-size);border:1px solid color-mix(in srgb,var(--tinta) 59%,#25485a);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tinta) 17%,#041019) 0%,#06131de8 66%,#020b12 100%);box-shadow:0 0 18px color-mix(in srgb,var(--tinta) 16%,transparent),inset 0 0 15px color-mix(in srgb,var(--tinta) 12%,transparent);position:relative;transition:.2s;isolation:isolate}.vetro .node-disc:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--tinta) 16%,transparent);border-radius:50%;z-index:-1}.vetro .node-disc svg{width:clamp(22px,4.7vw,32px);height:clamp(22px,4.7vw,32px);filter:drop-shadow(0 0 6px var(--tinta));stroke-width:1.65}.vetro .node:hover .node-disc,.vetro .node:focus-visible .node-disc{background:radial-gradient(circle,color-mix(in srgb,var(--tinta) 34%,#061019),#071721 70%);box-shadow:0 0 26px color-mix(in srgb,var(--tinta) 45%,transparent);transform:scale(1.08)}.vetro .node-label{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font:700 clamp(11px,2.1vw,14px)/1.1 Space;white-space:nowrap;text-shadow:0 1px 5px #000,0 1px 8px #000;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--tinta) 25%,transparent));border-radius:6px;padding:4px 5px;background:#041019d6;max-width:100%}.vetro .menu-core{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:clamp(76px,15vw,110px);height:clamp(76px,15vw,110px);z-index:5;display:grid;place-items:center;border:1px solid #3ad8ffa8;border-radius:50%;background:radial-gradient(circle,#2ebdee30,#0a2b3c70 52%,#03141fde 77%);box-shadow:0 0 31px #3ad8ff44,inset 0 0 31px #3ad8ff2d;color:var(--ice);transition:transform .35s;animation:ring 3.5s ease-in-out infinite}.vetro .menu-core:before,.vetro .menu-core:after{content:"";position:absolute;inset:-9px;border:1px solid #3ad8ff49;border-radius:50%;pointer-events:none}.vetro .menu-core:after{inset:-18px;border:1px dashed #3ad8ff31}.vetro .menu-core .hub-eyes{width:52px;height:18px}.vetro .menu-core .hub-name{font-size:13px;letter-spacing:.055em}.vetro .menu-core .hub-core{padding:0;gap:4px}.vetro .menu-footer{display:flex;justify-content:center;align-items:center;min-height:22px;font-size:11px;color:#9eb6c5;opacity:0;transition:.3s}.vetro .overlay.open .menu-footer{opacity:1}.vetro .modal{position:fixed;z-index:160;inset:0;display:grid;place-items:center;background:#000a;backdrop-filter:blur(4px);padding:20px}.vetro .modal-card{width:min(420px,100%);border:1px solid #3ad8ff4d;border-radius:15px;background:#0b1b2a;padding:20px;box-shadow:0 0 32px #288ece30}.vetro .modal-card h2{font:700 21px Space;margin-bottom:8px}.vetro .modal-card p{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:17px}.vetro .modal-card button{background:#3ad8ff;color:#001018;border-radius:8px;padding:9px 16px;font-weight:700}.vetro .toast{position:fixed;bottom:22px;right:17px;background:#0b2637;color:#9df4ff;box-shadow:0 0 15px #3ad8ff25;border:1px solid #3ad8ff55;padding:12px;border-radius:10px;font-size:11px;z-index:180}
+@media (max-width:640px){.vetro .app{padding:10px 14px 20px;max-width:490px}.vetro .top{height:63px;margin-bottom:14px}.vetro .brand{width:145px;height:61px}.vetro .brand img{width:145px;height:145px;top:-45px}.vetro .time{font-size:9px}.vetro .time b{font-size:12px}.vetro .avatar{width:34px;height:34px}.vetro .heading{margin-bottom:13px}.vetro .heading h1{font-size:25px}.vetro .heading p{font-size:10px}.vetro .live{font-size:9px}.vetro .cards{grid-template-columns:1fr 1fr;gap:9px}.vetro .metric{padding:12px 11px;gap:8px;min-height:101px}.vetro .metric:nth-child(3){grid-column:1/-1;min-height:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 10px;padding:11px 13px}.vetro .metric:nth-child(3) b{font-size:24px}.vetro .metric:nth-child(3) .mini,.vetro .metric:nth-child(3) .budget-bar{grid-column:1/-1}.vetro .met-top{gap:7px;font-size:10px}.vetro .met-top .vis{width:27px;height:27px;flex-basis:27px}.vetro .met-top .vis svg{width:16px;height:16px}.vetro .metric b{font-size:27px}.vetro .metric .mini{font-size:9px}.vetro .hub-zone{min-height:162px;margin:6px auto 10px}.vetro .hub-zone:before,.vetro .hub-zone:after{width:calc(50% - 82px)}.vetro .hub-button{width:127px;height:127px}.vetro .hub-button:before{inset:6px}.vetro .hub-button:after{inset:14px}.vetro .hub-eyes{width:59px;height:21px}.vetro .hub-name{font-size:17px}.vetro .hub-hint{font-size:8px}.vetro .hub-tick{top:9px}.vetro .content{grid-template-columns:1fr;gap:11px}.vetro .panel{padding:14px}.vetro .panel-head h2{font-size:16px}.vetro .panel-head{margin-bottom:10px}.vetro .panel-head .vis{width:31px;height:31px;flex-basis:31px}.vetro .row{min-height:43px}.vetro .small-actions{grid-template-columns:1fr 1fr}.vetro .menu-shell{height:100dvh;padding:8px 3px max(10px,env(safe-area-inset-bottom))}.vetro .menu-top{padding:4px 10px;min-height:46px}.vetro .menu-top h2{font-size:16px}.vetro .menu-top p{font-size:10px}.vetro .network{margin:1px 3px 4px}.vetro .node{--node-width:68px;gap:3px}.vetro .node{--disc-size:clamp(41px,13vw,55px)}.vetro .node-disc svg{width:clamp(21px,6.6vw,27px);height:clamp(21px,6.6vw,27px)}.vetro .node-label{font-size:clamp(10px,2.75vw,12px);padding:3px 4px}.vetro .menu-core{width:83px;height:83px}.vetro .menu-core:before{inset:-7px}.vetro .menu-core:after{inset:-14px}.vetro .menu-core .hub-eyes{width:45px;height:15px}.vetro .menu-core .hub-name{font-size:12px}.vetro .menu-footer{font-size:10px;min-height:20px}.vetro .overlay.open{background:rgba(0,7,13,.87);backdrop-filter:blur(1px)}}
+@media(max-height:700px) and (max-width:640px){.vetro .node{--disc-size:42px}.vetro .node-disc svg{width:22px;height:22px}.vetro .node{gap:2px}.vetro .node-label{font-size:10px;padding:2px 3px}.vetro .menu-core{width:69px;height:69px}.vetro .menu-core:after{inset:-10px}.vetro .menu-top{min-height:37px}.vetro .menu-footer{min-height:16px}}
+@media(prefers-reduced-motion:reduce){.vetro *,.vetro *::before,.vetro *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}}
+/* JARVIS CORE • display di vetro / Home */
+.vetro{background:radial-gradient(ellipse at 82% 3%,#153d51 0,transparent 45%),radial-gradient(ellipse at 9% 85%,#103346 0,transparent 42%),#030b13;min-height:100dvh}.vetro .app{max-width:1070px;min-height:calc(100dvh - 28px);margin:14px auto;padding:18px 30px 21px;position:relative;isolation:isolate;border:1px solid #6abdd950;border-radius:20px;box-shadow:0 12px 70px #0008,inset 0 0 35px #0e85a119,inset 0 1px 0 #c6f7ff35;background:linear-gradient(142deg,rgba(29,63,82,.35),rgba(4,17,27,.88) 45%,rgba(17,53,70,.30) 100%);overflow:hidden}.vetro .app:before,.vetro .assistant-glass:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(126deg,transparent 3%,#b4e9ff0e 13%,#c9eeff14 17%,transparent 34%,transparent 68%,#5dc9ee0a 79%,transparent 97%);opacity:.85}.vetro .app:after,.vetro .assistant-glass:after{content:"";pointer-events:none;position:absolute;inset:12px;z-index:-1;background:linear-gradient(#76d7f0a8,#76d7f0a8) top left/25px 1px no-repeat,linear-gradient(#76d7f0a8,#76d7f0a8) top left/1px 25px no-repeat,linear-gradient(#76d7f077,#76d7f077) bottom right/25px 1px no-repeat,linear-gradient(#76d7f077,#76d7f077) bottom right/1px 25px no-repeat}.vetro .top{height:67px;margin-bottom:10px;border-bottom:1px solid #91dfff1c}.vetro .brand img{mix-blend-mode:screen}.vetro .home-display{max-width:850px;margin:auto}.vetro .home-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 18px}.vetro .home-greeting h1{font:700 clamp(20px,3vw,29px)/1.15 Space;letter-spacing:-.02em;color:#e3f7ff;filter:drop-shadow(0 0 10px #3ad8ff33)}.vetro .home-greeting p{color:#92afc0;font-size:11px;margin-top:4px}.vetro .home-greeting .live{margin:0}.vetro .glass-finances{display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;border-top:1px solid #85d7f22e;border-bottom:1px solid #85d7f22e;padding:15px 0 14px;background:linear-gradient(90deg,transparent,#3ad8ff07 30%,#3ad8ff05 70%,transparent)}.vetro .glass-figure{display:flex;gap:11px;align-items:center;padding:0 17px;min-width:0;background:transparent;text-align:left;position:relative;cursor:pointer}.vetro .glass-figure:first-child{border-right:1px solid #8bc6dc2c;padding-left:4px}.vetro .glass-figure:last-child{padding-right:4px;justify-content:flex-end}.vetro .glass-stat{min-width:0}.vetro .glass-stat-label{font-size:11px;color:#b1ccd9;line-height:1.3}.vetro .glass-number{font:700 clamp(25px,3.8vw,42px)/1.06 Space;letter-spacing:-.045em;color:#c5f8ff;filter:drop-shadow(0 0 10px #3ad8ff4b);white-space:nowrap;margin:5px 0}.vetro .glass-figure:first-child .glass-number{color:#a7f9e3;filter:drop-shadow(0 0 11px #7fe3d43b)}.vetro .glass-stat-detail{color:#91aabb;font-size:10px;overflow-wrap:anywhere;line-height:1.5}.vetro .glass-figure .vis{width:37px;height:37px;flex-basis:37px;opacity:.95}.vetro .funds-ring{flex:0 0 auto;width:72px;height:72px;display:grid;place-items:center;position:relative;color:#9df4ff;filter:drop-shadow(0 0 7px #3ad8ff55)}.vetro .funds-ring svg{width:100%;height:100%;display:block;position:absolute;inset:0}.vetro .funds-ring b{font:700 23px Space;color:#d4fcff;letter-spacing:-.05em}.vetro .fund-dot{color:#a7f9e3}.vetro .command-zone{height:292px;display:grid;place-items:center;position:relative;isolation:isolate;margin:3px 0 7px}.vetro .command-zone:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#1c9fc02d,transparent 61%);mask-image:linear-gradient(0deg,transparent,black 25%,black 75%,transparent)}.vetro .command-stage{position:relative;width:min(410px,100%);height:100%;display:grid;place-items:center;isolation:isolate}.vetro .command-stage:after{content:"";position:absolute;left:50%;top:50%;width:252px;height:252px;max-width:80%;max-height:90%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #5ecdf127;box-shadow:0 0 35px #3ad8ff0f,inset 0 0 30px #3ad8ff06;pointer-events:none;z-index:-1}.vetro .orbit-rings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}.vetro .orbit-rings line{stroke:#3ad8ff;stroke-width:.7;opacity:.24;filter:drop-shadow(0 0 4px #3ad8ff)}.vetro .orbit-rings .ring-line{stroke:#54d9fb;stroke-width:1;stroke-opacity:.42;fill:none;stroke-dasharray:20 6 8 10;filter:drop-shadow(0 0 3px #3ad8ff)}.vetro .orbit-rings .orbit-point{fill:#9df4ff;filter:drop-shadow(0 0 5px #3ad8ff);animation:dotPulse 3.5s ease infinite}.vetro .command-zone .hub-button{width:142px;height:142px;z-index:3;background:radial-gradient(circle,#0c699344,#082332de 51%,#03141c 79%);border:1px solid #9df4ffb5;box-shadow:0 0 28px #3ad8ff39,inset 0 0 22px #3ad8ff2b}.vetro .command-zone .hub-button:before{border-color:#3ad8ff75}.vetro .command-zone .hub-button:after{border-color:#3ad8ff42}.vetro .hub-hint{font-size:9px;color:#b2d8e5}.vetro .orbit-action{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:5px;width:83px;min-height:72px;padding:0;background:transparent;color:var(--tone);z-index:4;animation:floatIcon 4.5s ease-in-out infinite;animation-delay:var(--delay,0s)}.vetro .orbit-disc{width:48px;height:48px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--tone) 65%,#214e65);background:radial-gradient(circle,color-mix(in srgb,var(--tone) 15%,#071927),#07192595 70%);border-radius:50%;box-shadow:0 0 14px color-mix(in srgb,var(--tone) 18%,transparent),inset 0 0 10px color-mix(in srgb,var(--tone) 11%,transparent);transition:.2s}.vetro .orbit-disc svg{width:25px;height:25px;filter:drop-shadow(0 0 5px var(--tone))}.vetro .orbit-action:hover .orbit-disc{transform:scale(1.09);box-shadow:0 0 20px color-mix(in srgb,var(--tone) 35%,transparent)}.vetro .orbit-label{font:700 12px Space;color:var(--tone);text-shadow:0 0 6px color-mix(in srgb,var(--tone) 25%,transparent);white-space:nowrap}@keyframes floatIcon{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 5px))}}.vetro .product-display{border-top:1px solid #83d9f235;background:linear-gradient(180deg,#2c9bc90a,transparent 76%);padding:15px 0 0}.vetro .product-title{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 1px 13px}.vetro .product-title h2{font:700 15px Space;text-transform:uppercase;letter-spacing:.04em;color:#c6efff}.vetro .product-title .mini{font-size:10px;color:#8fb4c5}.vetro .product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.vetro .product-status{padding:9px 13px;text-align:left;background:transparent;min-width:0;position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:75px;border-right:1px solid #81cee12d;color:var(--tone)}.vetro .product-status:first-child{padding-left:3px}.vetro .product-status:last-child{border-right:0;padding-right:3px}.vetro .status-ic{width:34px;height:34px;display:grid;place-items:center;color:var(--tone);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 44%,transparent))}.vetro .status-ic svg{width:24px;height:24px}.vetro .product-status:hover{background:#3ad8ff07}.vetro .status-label{font:700 15px Space;color:#e3f5ff;white-space:normal;line-height:1.15}.vetro .status-preview{font-size:10px;color:#9db7c7;margin-top:5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vetro .status-count{font:700 27px Space;color:var(--tone);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--tone) 37%,transparent));letter-spacing:-.03em}.vetro .home-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:19px;border-top:1px solid #83d9f21c;padding-top:10px;color:#7190a4;font-size:10px}.vetro .note{padding-top:10px;color:#6d8d9f}.vetro .expiry-table{margin-top:15px}.vetro .expiry-label{font:700 17px Space;color:#ffd166;margin-bottom:8px}.vetro .expiry-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #a7cfec13;gap:10px}.vetro .expiry-row:last-child{border:0}.vetro .expiry-row b{font-size:12px;font-weight:400}.vetro .expiry-row time{color:#f9d57d;font-size:12px}
+/* Immersive assistant display — one large, transparent glass interface. */
+.vetro .assistant-display{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at 55% 0,#163f56 0,transparent 50%),radial-gradient(ellipse at 0% 100%,#0b3047 0,transparent 45%),#020b13;display:grid;place-items:center;padding:12px;overflow:hidden;animation:fadeScreen .35s ease both}.vetro .assistant-glass{width:min(1050px,100%);height:min(930px,100%);min-height:0;display:flex;flex-direction:column;position:relative;isolation:isolate;border:1px solid #8bdaf26b;border-radius:17px;background:linear-gradient(135deg,#133a4f5c,#061620ce 40%,#11344948);box-shadow:0 0 55px #3ad8ff10,inset 0 0 42px #3ad8ff0d,inset 0 1px 0 #9df4ff3c;padding:18px 23px 13px;overflow:hidden}.vetro .display-header{display:flex;align-items:center;justify-content:space-between;min-height:47px;gap:12px;border-bottom:1px solid #83d9f237;padding-bottom:12px}.vetro .display-header .identity{display:flex;align-items:center;gap:12px;min-width:0}.vetro .display-header .identity .hub-eyes{width:55px;height:19px;flex-shrink:0}.vetro .display-header .identity .brand-text{font:700 18px Space;letter-spacing:.035em;color:#b6f6ff;filter:drop-shadow(0 0 7px #3ad8ff65)}.vetro .display-header .identity small{display:block;color:#9ababf;font-size:10px;margin-top:3px;white-space:nowrap}.vetro .display-head-actions{display:flex;align-items:center;gap:8px}.vetro .display-icon-btn{height:36px;width:36px;display:grid;place-items:center;background:#3ad8ff0d;border:1px solid #64cbe34b;border-radius:9px;color:#b1eafa;padding:0}.vetro .display-icon-btn svg{width:19px;height:19px}.vetro .display-icon-btn.on{color:#00111b;background:#8beaff;box-shadow:0 0 13px #3ad8ff4b}.vetro .display-close{width:36px;height:36px;border-radius:9px;background:#3ad8ff0a;border:1px solid #64cbe34b;color:#b1eafa;font-size:23px;padding:0;line-height:1}.vetro .display-status{isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:160px;padding:8px 0 12px;flex-shrink:0;position:relative;border-bottom:1px solid #78c9e224}.vetro .display-status:before{content:"";position:absolute;left:2%;right:2%;top:50%;height:1px;background:linear-gradient(90deg,transparent,#3ad8ff25,transparent)}.vetro .radar{height:111px;width:111px;border-radius:50%;border:1px solid #60d3f16b;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#3ad8ff22,#02152180 65%);box-shadow:0 0 28px #3ad8ff22;isolation:isolate}.vetro .radar:before,.vetro .radar:after{content:"";position:absolute;inset:-8px;border:1px dashed #3ad8ff55;border-radius:50%;pointer-events:none}.vetro .radar:after{inset:9px;border:1px solid #3ad8ff32}.vetro .radar .hub-eyes{width:61px;height:23px;filter:drop-shadow(0 0 8px #3ad8ff) drop-shadow(0 0 16px #288ece)}.vetro .radar .hub-name{font-size:16px}.vetro .voice-wave{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(350px,89%);height:70px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:-1}.vetro .wave-group{display:flex;gap:3px;align-items:center;height:67px}.vetro .wave-group i{width:2px;height:var(--h);border-radius:1px;background:#50d9ff;opacity:.42;box-shadow:0 0 8px #3ad8ff;transform:scaleY(.5);transform-origin:center;animation:waveQuiet 3s ease-in-out infinite;animation-delay:calc(var(--n)*-0.09s)}.vetro .listening .wave-group i,.vetro .responding .wave-group i{opacity:.9;animation:waveActive .7s ease-in-out infinite;animation-delay:calc(var(--n)*-0.06s)}.vetro .listening .radar,.vetro .responding .radar{animation:ring 1.1s ease-in-out infinite;box-shadow:0 0 33px #3ad8ff70}.vetro .display-state{font:700 13px Space;letter-spacing:.045em;color:#adefff;margin-top:11px;filter:drop-shadow(0 0 7px #3ad8ff55)}.vetro .display-status .mini{margin-top:3px;color:#9abcca;font-size:10px}.vetro .dialogue{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#245a70 transparent;padding:17px 6px 14px;display:flex;flex-direction:column;gap:18px}.vetro .message{flex-shrink:0;max-width:min(86%,680px);display:flex;flex-direction:column;gap:6px;animation:rise .3s ease both;align-self:flex-start}.vetro .message.user{align-self:flex-end}.vetro .message-label{font:700 10px Space;text-transform:uppercase;letter-spacing:.075em;color:#7bdcff;display:flex;align-items:center;gap:6px}.vetro .message.user .message-label{align-self:flex-end;color:#a6bece}.vetro .message-label i{width:5px;height:5px;background:#3ad8ff;border-radius:50%;box-shadow:0 0 8px #3ad8ff}.vetro .message-block{position:relative;padding:13px 15px;background:linear-gradient(100deg,#123b4a57,#1c526010);border-left:2px solid #60dafa94;border-top:1px solid #61bce025;border-bottom:1px solid #61bce025;border-radius:0 10px 10px 0;color:#e3f4fc;font-size:13px;line-height:1.72;overflow-wrap:anywhere}.vetro .message.user .message-block{background:#a5c9d510;border:1px solid #8eb3ca38;border-right:2px solid #9bbbd0;border-radius:10px 0 0 10px;text-align:left;color:#e0e9f1}.vetro .message-block img{max-width:min(260px,100%);max-height:260px;object-fit:contain;border-radius:8px;border:1px solid #74d6e847;margin-top:8px}.vetro .message-attachment{font-size:10px;color:#9dc9d9}.vetro .prompt-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:-3px}.vetro .suggestion{background:#3ad8ff08;border:1px solid #3ad8ff33;border-radius:20px;padding:8px 11px;font-size:11px;color:#addfec}.vetro .suggestion:hover{background:#3ad8ff1b}.vetro .compose{border-top:1px solid #83d9f237;padding-top:12px;flex-shrink:0;display:grid;gap:7px}.vetro .compose-row{display:flex;gap:8px;align-items:end}.vetro .compose input[type=file]{display:none}.vetro .compose textarea{resize:none;flex:1;min-width:0;max-height:105px;min-height:43px;background:#0521339c;border:1px solid #5cc3e358;border-radius:10px;color:#ecf9ff;padding:11px 12px;line-height:1.45;font:12px Poppins;outline:none}.vetro .compose textarea:focus{border-color:#9df4ff;box-shadow:0 0 10px #3ad8ff24}.vetro .compose textarea::placeholder{color:#87aebf}.vetro .compose .display-icon-btn{width:43px;height:43px;flex-shrink:0}.vetro .compose .send{width:43px;height:43px;border-radius:10px;color:#03111c;background:linear-gradient(135deg,#9df4ff,#3ad8ff);display:grid;place-items:center;box-shadow:0 0 16px #3ad8ff35;flex-shrink:0}.vetro .compose .send svg{width:21px;height:21px}.vetro .compose-note{font-size:10px;color:#779baa;text-align:center;line-height:1.35}.vetro .voice-button.live{background:#a2e8ff;color:#04111c;box-shadow:0 0 17px #3ad8ff80;animation:dotPulse 1s infinite}.vetro .attachment-pick{background:#0521336b}.vetro .typing-dots{display:flex;gap:5px;align-items:center;height:16px}.vetro .typing-dots i{width:6px;height:6px;border-radius:50%;background:#75e3ff;animation:dotPulse 1.2s ease infinite}.vetro .typing-dots i:nth-child(2){animation-delay:.2s}.vetro .typing-dots i:nth-child(3){animation-delay:.4s}@keyframes fadeScreen{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}@keyframes waveQuiet{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(.85)}}@keyframes waveActive{0%,100%{transform:scaleY(.25)}40%{transform:scaleY(1.05)}}
+@media(max-width:768px){.vetro .app{max-width:calc(100% - 18px);margin:9px auto;min-height:calc(100dvh - 18px);padding:13px 18px 16px;border-radius:15px}.vetro .home-greeting{margin:12px 0 15px}.vetro .glass-figure{gap:9px;padding:0 10px}.vetro .glass-figure .vis{display:none}.vetro .funds-ring{width:64px;height:64px}.vetro .funds-ring b{font-size:21px}.vetro .glass-number{font-size:clamp(23px,6.7vw,34px)}.vetro .glass-stat-detail{font-size:10px}.vetro .glass-stat-label{font-size:10px}.vetro .command-zone{height:264px}.vetro .command-stage{max-width:390px}.vetro .command-zone .hub-button{width:128px;height:128px}.vetro .command-stage:after{width:225px;height:225px}.vetro .orbit-disc{width:45px;height:45px}.vetro .orbit-disc svg{width:23px;height:23px}.vetro .orbit-action{width:72px;min-height:66px}.vetro .orbit-label{font-size:11px}.vetro .product-grid{grid-template-columns:1fr}.vetro .product-status{border-right:0;border-bottom:1px solid #81cee11d;min-height:55px;padding:8px 2px;grid-template-columns:28px minmax(0,1fr) auto;gap:10px}.vetro .product-status:first-child{padding-left:2px}.vetro .product-status:last-child{border-bottom:0}.vetro .status-label{font-size:14px}.vetro .status-preview{font-size:10px;margin-top:3px}.vetro .status-count{font-size:25px}.vetro .status-ic{width:28px;height:28px}.vetro .status-ic svg{width:21px;height:21px}.vetro .product-display{padding-top:12px}.vetro .product-title{margin-bottom:5px}.vetro .product-title h2{font-size:13px}.vetro .home-foot{margin-top:10px;padding-top:8px}.vetro .assistant-display{padding:7px}.vetro .assistant-glass{padding:13px 13px 11px;border-radius:13px;height:100%}.vetro .display-header{min-height:42px;padding-bottom:10px}.vetro .display-header .identity{gap:7px}.vetro .display-header .identity .hub-eyes{width:39px;height:16px}.vetro .display-header .identity .brand-text{font-size:16px}.vetro .display-header .identity small{font-size:9px}.vetro .display-status{min-height:144px;padding:10px 0 9px}.vetro .radar{height:90px;width:90px}.vetro .radar .hub-eyes{width:48px;height:18px}.vetro .radar .hub-name{font-size:13px}.vetro .voice-wave{width:92%;height:60px}.vetro .wave-group{gap:2px;height:56px}.vetro .display-state{font-size:12px;margin-top:10px}.vetro .dialogue{padding:13px 2px;gap:15px}.vetro .message{max-width:92%}.vetro .message-block{font-size:12px;padding:11px 13px}.vetro .compose-row{gap:6px}.vetro .compose .display-icon-btn,.vetro .compose .send{height:40px;width:40px}.vetro .compose textarea{min-height:40px;padding:10px 8px;font-size:12px}.vetro .compose-note{font-size:9px}}
+@media(max-width:390px){.vetro .app{max-width:100%;margin:0;min-height:100dvh;border-radius:0;border-left:0;border-right:0;padding:10px 13px 13px}.vetro .top{height:58px}.vetro .glass-finances{padding:12px 0}.vetro .glass-figure{padding:0 8px}.vetro .glass-figure:last-child{gap:6px}.vetro .funds-ring{width:60px;height:60px}.vetro .glass-number{font-size:27px}.vetro .glass-stat-label{font-size:9px}.vetro .command-zone{height:248px}.vetro .command-zone .hub-button{width:117px;height:117px}.vetro .command-stage:after{width:207px;height:207px}.vetro .orbit-disc{width:42px;height:42px}.vetro .orbit-disc svg{width:22px;height:22px}.vetro .home-foot{font-size:9px}.vetro .assistant-glass{padding:10px}.vetro .display-head-actions{gap:5px}.vetro .display-icon-btn,.vetro .display-close{width:33px;height:33px}.vetro .display-header .identity .hub-eyes{width:32px}.vetro .display-header .identity .brand-text{font-size:15px}}
+@media(max-height:700px){.vetro .display-status{min-height:112px;padding:7px 0}.vetro .radar{width:70px;height:70px}.vetro .radar .hub-eyes{width:36px;height:14px}.vetro .radar .hub-name{font-size:11px}.vetro .display-state{font-size:11px;margin-top:7px}.vetro .display-status .mini{display:none}.vetro .voice-wave{height:44px}.vetro .wave-group{height:43px}.vetro .dialogue{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){.vetro .orbit-action{animation:none}.vetro .orbit-rings .orbit-point,.vetro .wave-group i{animation:none}}
+
+
+/* Privacy finanziaria: importi oscurati di default. */
+.vetro .fin-privacy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:0 2px}.vetro .fin-privacy-title{font:700 13px Space;letter-spacing:.045em;text-transform:uppercase;color:#b9dbe8}.vetro .privacy-toggle{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:6px 9px;border:1px solid #6cc9e43d;border-radius:8px;color:#b9e8f3;background:#3ad8ff09;font-size:10px;font-weight:400;white-space:nowrap;transition:background .2s,border .2s}.vetro .privacy-toggle:hover,.vetro .privacy-toggle[aria-pressed=true]{border-color:#9df4ff8a;background:#3ad8ff15;color:#d4fcff}.vetro .privacy-toggle svg{width:17px;height:17px;filter:drop-shadow(0 0 4px #3ad8ff46)}.vetro .masked-value{letter-spacing:.065em!important;color:#9eb8c7!important;filter:none!important}.vetro .funds-ring.masked{filter:none;opacity:.86}.vetro .funds-ring.masked b{font-size:20px;letter-spacing:.08em;color:#adcbd8}.vetro .masked-detail{opacity:.82}.vetro .financial-control{margin:0 0 12px}.vetro .glass-stat-detail .masked-value{font:700 12px Space}.vetro .privacy-toggle:focus-visible{outline:2px solid #9df4ff;outline-offset:3px}@media(max-width:390px){.vetro .fin-privacy-head{margin-bottom:6px}.vetro .fin-privacy-title{font-size:11px}.vetro .privacy-toggle{font-size:9px;min-height:29px;padding:4px 7px}.vetro .privacy-toggle svg{width:16px;height:16px}.vetro .glass-number.masked-value{font-size:27px}}
+/* JARVIS CORE • layout ricostruito dal riferimento grafico approvato. */
+.vetro{--screen-w:438px;--screen-h:min(100dvh,880px);--glass-edge:#73e8ff;--ref-white:#eaf8ff;--ref-muted:#c6e1ea}
+.vetro{background:#071019}.vetro{font-family:Poppins,system-ui,sans-serif;overflow-x:hidden}.vetro .app{width:min(100%,var(--screen-w));max-width:var(--screen-w);min-height:var(--screen-h);margin:max(0px,calc((100dvh - 880px)/2)) auto;padding:12px 19px 21px;border:1px solid #61bddc38;border-radius:20px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 42% 52%,#12394b7a,transparent 58%),linear-gradient(145deg,#102b38,#071923 36%,#061620 64%,#173b4b);box-shadow:0 12px 65px #000b,inset 0 0 28px #37bfe314;color:var(--ref-white)}.vetro .app:before,.vetro .assistant-glass:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(116deg,#b7edff0c 0%,#b5e7ff18 21%,#b5e7ff0e 21.3%,transparent 21.5%,transparent 69%,#a7ddee13 69.25%,#a7ddee1b 81.5%,transparent 81.7%);opacity:1}.vetro .app:after,.vetro .assistant-glass:after{content:"";position:absolute;top:76px;bottom:15px;left:11px;right:11px;pointer-events:none;z-index:0;background:linear-gradient(#75f2ff,#75f2ff) top left/18px 2px no-repeat,linear-gradient(#75f2ff,#75f2ff) top left/2px 18px no-repeat,linear-gradient(#75f2ff,#75f2ff) top right/18px 2px no-repeat,linear-gradient(#75f2ff,#75f2ff) top right/2px 18px no-repeat,linear-gradient(#75f2ff,#75f2ff) bottom left/18px 2px no-repeat,linear-gradient(#75f2ff,#75f2ff) bottom left/2px 18px no-repeat,linear-gradient(#75f2ff,#75f2ff) bottom right/18px 2px no-repeat,linear-gradient(#75f2ff,#75f2ff) bottom right/2px 18px no-repeat;filter:drop-shadow(0 0 6px #3ad8ff);opacity:.85}.vetro .app>header,.vetro .app>#content{position:relative;z-index:1}.vetro .app>.note{display:none}.vetro .top{height:59px;margin:0 0 7px;border:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.vetro .head-icon{display:grid;place-items:center;background:transparent;color:#def5ff;width:37px;height:40px;padding:0;position:relative}.vetro .head-icon svg{width:24px;height:24px;stroke-width:1.55}.vetro .head-icon.right{justify-self:end}.vetro .head-icon .notice-dot{position:absolute;width:7px;height:7px;background:#55eaff;top:5px;right:5px;border-radius:50%;box-shadow:0 0 7px #3ad8ff}.vetro .brand{width:111px;height:49px;overflow:hidden}.vetro .brand img{width:111px;height:111px;top:-30px;left:0;mix-blend-mode:screen;filter:drop-shadow(0 0 2px #3ad8ff55)}.vetro .logo-slice{display:block;width:var(--logo-w,116px);height:calc(var(--logo-w,116px)*.445);background-image:var(--brand-image);background-size:100% auto;background-position:center 50%;background-repeat:no-repeat;mix-blend-mode:screen;filter:drop-shadow(0 0 4px #3ad8ff55);pointer-events:none}.vetro .eye-slice{display:block;width:var(--eye-w,102px);height:calc(var(--eye-w,102px)*.25);background-image:var(--brand-image);background-size:100% auto;background-position:center 38%;background-repeat:no-repeat;mix-blend-mode:screen;filter:drop-shadow(0 0 4px #3ad8ff);pointer-events:none}.vetro .home-display{width:100%;margin:0 auto;padding:0 6px}.vetro .home-greeting{margin:8px 0 19px;display:block;text-align:center}.vetro .home-greeting h1{font:400 clamp(18px,5.5vw,25px)/1.2 Poppins,system-ui;white-space:nowrap;letter-spacing:-.7px;color:#e8f4fa;filter:none}.vetro .home-greeting h1 strong{color:#d4fcff;font-weight:700;filter:drop-shadow(0 0 8px #3ad8ff90)}.vetro .glass-finances{border:0;background:none;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0;padding:0;min-height:125px;max-width:100%;position:relative}.vetro .glass-finances:after{content:"";position:absolute;left:50%;top:14px;bottom:18px;width:1px;background:linear-gradient(180deg,#97d9ed55,#b2edff86,#97d9ed28);pointer-events:none}.vetro .glass-figure{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:0;text-align:center;min-height:120px;cursor:default}.vetro .glass-figure:first-child,.vetro .glass-figure:last-child{padding:0 7px;border:0;justify-content:center}.vetro .cash-label{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:#e9f4f9;white-space:nowrap}.vetro .cash-label svg{width:24px;height:24px;stroke-width:1.35;color:#d4eef8}.vetro .glass-number,.vetro .glass-figure:first-child .glass-number{font:700 clamp(25px,7vw,34px)/1.04 Space;color:#d9faff;letter-spacing:-.045em;margin:4px 0 0;filter:drop-shadow(0 0 8px #3ad8ff8a)}.vetro .cash-value-row{display:flex;align-items:center;justify-content:center;gap:5px;min-height:39px}.vetro .privacy-toggle{padding:0;min-height:30px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#b9e5ee;flex-shrink:0}.vetro .privacy-toggle svg{width:18px;height:18px;filter:none}.vetro .privacy-toggle:hover,.vetro .privacy-toggle[aria-pressed=true]{background:#3ad8ff0d;border-color:transparent}.vetro .privacy-toggle span{display:none}.vetro .glass-stat-label{color:#eaf8ff;font-size:11px;line-height:1.3;text-align:center}.vetro .glass-stat-detail{color:#eaf8ff;font:400 12px Space;text-align:center;white-space:nowrap;line-height:1.4;margin-top:3px}.vetro .fund-dot{color:#eaf8ff}.vetro .funds-ring{width:108px;height:89px;position:relative;filter:none;margin-top:-3px;display:grid;place-items:center;flex:none}.vetro .funds-ring svg{width:108px;height:100px;position:absolute;top:-1px;left:0;overflow:visible}.vetro .funds-ring b{position:absolute;top:37px;color:#d4fbff;font:700 23px Space;filter:drop-shadow(0 0 7px #3ad8ff80)}.vetro .funds-ring.masked b{font-size:21px;color:#abcbd5;filter:none}.vetro .funds-ring.masked{opacity:1}.vetro .masked-value{font-size:27px!important;letter-spacing:.055em!important}.vetro .glass-stat-detail .masked-value{font-size:12px!important}.vetro .fin-privacy-head{margin:0 0 8px}.vetro .fin-privacy-head .privacy-toggle{width:auto;height:auto;display:inline-flex;gap:6px;padding:5px 8px;border:1px solid #3ad8ff3c;border-radius:8px}.vetro .fin-privacy-head .privacy-toggle span{display:inline}
+.vetro .command-zone{min-height:0;height:clamp(280px,38dvh,350px);margin:7px 0 10px;display:grid;place-items:center;position:relative;isolation:isolate}.vetro .command-zone:before{inset:-1px;background:radial-gradient(ellipse at center,#1d7f9829,transparent 66%);mask-image:none}.vetro .command-stage{width:100%;height:100%;max-width:390px;display:grid;place-items:center}.vetro .command-stage:after{width:78%;height:auto;aspect-ratio:1/1;max-width:none;max-height:none;opacity:0}.vetro .orbit-rings{z-index:-1;overflow:visible}.vetro .orbit-rings .ring-line{stroke-width:.7;stroke-opacity:.55;stroke-dasharray:none}.vetro .command-zone .hub-button{width:clamp(146px,43vw,184px);height:clamp(146px,43vw,184px);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;isolation:isolate;padding:0;background:radial-gradient(circle,#061824 0%,#04121c 68%,#082b3d 100%);border:4px solid #41dbffb5;box-shadow:inset 0 0 10px #3ad8ff45,0 0 9px #3ad8ff7c,0 0 26px #3ad8ff54,0 0 42px #3ad8ff19;animation:refGlow 4s ease-in-out infinite}.vetro .command-zone .hub-button:before{content:"";inset:-10px;border:1px solid #98edff80;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 4px #9df4ff20,0 0 8px #3ad8ff25}.vetro .command-zone .hub-button:after{content:"";inset:7px;border:1px dashed #9df4ff66;border-radius:50%;pointer-events:none}.vetro .command-zone .hub-button:hover{transform:translate(-50%,-50%) scale(1.025)}.vetro .hub-button .logo-slice{--logo-w:clamp(108px,31vw,132px);z-index:2}.vetro .hub-button .hub-tick{display:none}.vetro .orbit-action{width:clamp(72px,21vw,91px);height:clamp(72px,21vw,91px);min-height:0;border:1px solid #8ae8ff99;border-radius:50%;padding:0;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;background:radial-gradient(circle,#103447b3,#061923 71%);box-shadow:inset 0 0 8px #3ad8ff25,0 0 13px #3ad8ff36;animation:floatIcon 5s ease-in-out infinite;transform:translate(-50%,-50%);color:#e8faff}.vetro .orbit-action .orbit-disc{width:auto;height:auto;display:grid;place-items:center;background:none;border:0;box-shadow:none;border-radius:0;color:#d9faff}.vetro .orbit-action .orbit-disc svg{width:clamp(26px,8.2vw,34px);height:clamp(26px,8.2vw,34px);stroke-width:1.7;filter:drop-shadow(0 0 5px #3ad8ff61)}.vetro .orbit-action .orbit-label{font:400 12px Poppins;color:#f0f8fc;letter-spacing:-.25px;text-shadow:none}.vetro .orbit-action:hover{border-color:#a6f1ff;box-shadow:0 0 20px #3ad8ff61,inset 0 0 11px #3ad8ff33}.vetro .orbit-action:hover .orbit-disc{box-shadow:none;transform:none}.vetro .orbit-rings .orbit-point{fill:#bdfaff;filter:drop-shadow(0 0 5px #3ad8ff);animation:dotPulse 3s ease-in-out infinite}@keyframes refGlow{0%,100%{box-shadow:inset 0 0 9px #3ad8ff32,0 0 8px #3ad8ff73,0 0 24px #3ad8ff4b,0 0 38px #3ad8ff15}50%{box-shadow:inset 0 0 14px #3ad8ff5a,0 0 13px #3ad8ffb5,0 0 31px #3ad8ff73,0 0 46px #3ad8ff25}}.vetro .product-display{border-top:1px solid #a1d9e852;background:transparent;padding:0;margin:0 0 1px}.vetro .product-grid{display:grid;grid-template-columns:1fr;gap:0}.vetro .product-status,.vetro .product-status:first-child,.vetro .product-status:last-child{border:0;border-bottom:1px solid #a1d9e83d;min-height:47px;padding:7px 2px;display:grid;grid-template-columns:32px minmax(0,1fr) 24px 12px;gap:10px;align-items:center;background:transparent;color:#eafaff}.vetro .product-status:last-child{border-bottom-color:#a1d9e852}.vetro .status-ic{width:28px;height:28px;color:#d6f1f7;filter:none}.vetro .status-ic svg{width:27px;height:27px;stroke-width:1.45}.vetro .status-label{font:400 14px Poppins;color:#edf9ff;line-height:1.4}.vetro .status-count{font:700 20px Space;color:#eefaff;filter:none;text-align:center;letter-spacing:0}.vetro .status-chevron{display:grid;place-items:center;color:#e1f4fb}.vetro .status-chevron svg{width:13px;height:13px}.vetro .home-foot,.vetro .product-title,.vetro .status-preview,.vetro .home-greeting p,.vetro .home-greeting .live{display:none}
+/* L'apertura del mosaico mantiene visibile la superficie sottostante. */
+.vetro .overlay{background:none;backdrop-filter:none;overflow:hidden}.vetro .overlay.open{background:none;backdrop-filter:none}.vetro .menu-shell{width:min(100%,var(--screen-w));max-width:var(--screen-w);height:var(--screen-h);position:relative;padding:0;margin:0;isolation:isolate;background:rgba(1,13,20,.61);border-radius:20px;overflow:visible}.vetro .menu-top,.vetro .menu-footer{display:none}.vetro .menu-shell .network{position:absolute;top:26%;bottom:16%;left:3.5%;right:3.5%;margin:0;isolation:isolate;overflow:visible}.vetro .network-grid{background:none}.vetro .network-glow{inset:2% 2%;background:radial-gradient(ellipse at 50% 52%,#1e6f9334,transparent 72%)}.vetro .wire{stroke:#66d7ef;stroke-opacity:.48;stroke-width:.85;filter:drop-shadow(0 0 3px #3ad8ff55)}.vetro .wire.perimeter{stroke-opacity:.26}.vetro .wire.alt{stroke-opacity:.12}.vetro .wire.flow{stroke-opacity:.6;stroke-width:1.2}.vetro .wire-dot{fill:#a1f7ff;filter:drop-shadow(0 0 5px #3ad8ff);opacity:.88}.vetro .node{--node-width:68px;--disc-size:clamp(43px,13vw,56px);width:var(--node-width);height:var(--disc-size);gap:0;top:52%;color:var(--tinta)}.vetro .node-disc{width:var(--disc-size);height:var(--disc-size);border:1px solid color-mix(in srgb,var(--tinta) 78%,white);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tinta) 19%,#0b202e),#061a28 78%);box-shadow:inset 0 0 9px color-mix(in srgb,var(--tinta) 26%,transparent),0 0 11px color-mix(in srgb,var(--tinta) 15%,transparent)}.vetro .node-disc:before{border:0}.vetro .node-disc svg{width:clamp(24px,6.7vw,29px);height:clamp(24px,6.7vw,29px);stroke:color-mix(in srgb,var(--tinta) 50%,white);stroke-width:1.75;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--tinta) 35%,transparent))}.vetro .node-label{font:400 10.5px Poppins;line-height:1.15;top:calc(100% + 3px);color:#eff9ff;text-shadow:0 1px 5px #000;background:none;padding:0 1px;filter:none;white-space:nowrap}.vetro .menu-core{top:52%;width:clamp(96px,29vw,124px);height:clamp(96px,29vw,124px);border:3px solid #58defbcc;background:radial-gradient(circle,#061a27,#05121d 68%,#0e3346);box-shadow:inset 0 0 11px #3ad8ff32,0 0 9px #3ad8ff86,0 0 22px #3ad8ff55;animation:refGlow 4s ease-in-out infinite}.vetro .menu-core:before{inset:-8px;border:1px solid #7beaff8f;box-shadow:0 0 7px #3ad8ff40}.vetro .menu-core:after{inset:-14px;border:1px dashed #6bc8e93a}.vetro .menu-core .logo-slice{--logo-w:clamp(72px,21vw,92px)}.vetro .menu-core .logo-slice img{display:none}.vetro .overlay.open .node{pointer-events:auto}.vetro .overlay.open .menu-shell .network{opacity:1}
+/* Schermo conversazione, stesso vetro, impaginazione del terzo telefono. */
+.vetro .assistant-display{position:fixed;inset:0;background:#071019;display:grid;place-items:center;padding:0;overflow:hidden}.vetro .assistant-glass{width:min(100%,var(--screen-w));max-width:var(--screen-w);height:var(--screen-h);min-height:0;border-radius:20px;border:1px solid #61bddc38;position:relative;isolation:isolate;padding:12px 17px 27px;background:radial-gradient(ellipse at 52% 28%,#1437496b,transparent 58%),linear-gradient(145deg,#102b38,#071923 36%,#061620 64%,#173b4b);box-shadow:0 12px 65px #000b,inset 0 0 28px #37bfe314;overflow:hidden}.vetro .assistant-glass:after{top:76px;bottom:15px;left:11px;right:11px}.vetro .display-header{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;height:59px;min-height:59px;border:0;padding:0;margin:0 0 5px}.vetro .display-header .identity{grid-column:2;display:grid;place-items:center;justify-self:center;gap:0}.vetro .display-header .identity>div{display:none}.vetro .display-header .identity .logo-slice{--logo-w:111px;display:block}.vetro .display-head-actions{display:contents}.vetro .display-header #audioToggle{grid-column:1;grid-row:1;justify-self:start;align-self:center;border:0;background:none;color:#a6dae7;opacity:.8}.vetro .display-header #assistantClose{grid-column:3;grid-row:1;justify-self:end;align-self:center;background:none;border:0;border-radius:50%;color:#e7f7ff;font-size:27px}.vetro .display-header #audioToggle.on{color:#abf8ff;background:none;box-shadow:none;opacity:1}.vetro .display-status{isolation:isolate;position:relative;z-index:1;border:0;flex-shrink:0;padding:13px 0 12px;min-height:clamp(190px,29dvh,254px);justify-content:center;gap:0}.vetro .display-status:before{display:none}.vetro .radar{width:clamp(119px,32vw,145px);height:clamp(119px,32vw,145px);background:radial-gradient(circle,#061825 0%,#05131d 68%,#0b3145 100%);border:3px solid #69e2ffbc;box-shadow:inset 0 0 10px #3ad8ff50,0 0 9px #3ad8ff91,0 0 25px #3ad8ff57;border-radius:50%;display:grid;place-items:center;position:relative}.vetro .radar:before{inset:-9px;border:1px solid #8deeff69;box-shadow:0 0 7px #3ad8ff29}.vetro .radar:after{inset:-28px;border:1px solid #3ad8ff83;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(-25deg);border-radius:50%}.vetro .radar .eye-slice{--eye-w:clamp(84px,24vw,100px)}.vetro .voice-wave{width:100%;max-width:100%;height:65px;z-index:-1;top:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between}.vetro .wave-group{gap:3px;height:62px;align-items:center}.vetro .wave-group i{width:2.4px;background:#6beaff;opacity:.73;box-shadow:0 0 6px #3ad8ff;animation:waveQuiet 3s ease infinite}.vetro .display-state{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:700 11px Space;color:#9bd9e8;letter-spacing:.045em;opacity:.75;margin:0}.vetro .display-status .mini{display:none}.vetro .display-status:not(.listening):not(.responding) .display-state{opacity:0}.vetro .dialogue{z-index:1;flex:1;min-height:0;scrollbar-width:thin;padding:12px 4px 12px;gap:18px;display:flex;flex-direction:column}.vetro .message,.vetro .message.user{max-width:100%;width:100%;align-self:stretch;display:block;position:relative;padding:12px 16px 13px;border:1px solid #6ccbed60;background:linear-gradient(120deg,#1d59712b,#1642511c 80%,#2066822b);border-radius:7px;box-shadow:inset 0 0 10px #3ad8ff07;animation:rise .3s ease both}.vetro .message:before,.vetro .message:after{position:absolute;content:"";width:15px;height:15px;pointer-events:none;filter:drop-shadow(0 0 5px #3ad8ff)}.vetro .message:before{top:-1px;left:-1px;border-top:2px solid #91f3ff;border-left:2px solid #91f3ff;border-radius:6px 0 0 0}.vetro .message:after{bottom:-1px;right:-1px;border-bottom:2px solid #91f3ff;border-right:2px solid #91f3ff;border-radius:0 0 6px 0}.vetro .message-label,.vetro .message.user .message-label{font:700 12px Space;letter-spacing:.015em;text-transform:uppercase;color:#a7efff;display:block;margin-bottom:5px;align-self:auto;filter:drop-shadow(0 0 5px #3ad8ff43)}.vetro .message-label i{display:none}.vetro .message-block,.vetro .message.user .message-block{position:relative;padding:0;background:none;border:0;border-radius:0;color:#eff8ff;font:400 14px/1.58 Poppins,system-ui;text-align:left;overflow-wrap:anywhere;box-shadow:none}.vetro .message-block img{max-width:100%;max-height:210px}.vetro .prompt-row{margin-top:-7px;gap:6px}.vetro .suggestion{background:#142c3d6e;border:1px solid #59cbe847;color:#b8e4f0;font-size:11px;border-radius:18px;padding:7px 11px}.vetro .compose{position:relative;z-index:2;border-top:0;padding:8px 4px 1px;gap:5px}.vetro .compose-row{display:flex;align-items:center;gap:10px}.vetro .compose .display-icon-btn,.vetro .compose .send{width:43px;height:43px;border-radius:50%;flex:none;background:radial-gradient(circle,#18495e8a,#08232d 75%);border:1px solid #8ae7fa99;box-shadow:0 0 9px #3ad8ff26,inset 0 0 10px #3ad8ff15;color:#d6faff}.vetro .compose .display-icon-btn svg,.vetro .compose .send svg{width:21px;height:21px;stroke-width:1.8}.vetro .compose .voice-button.live{background:#b4f8ff;color:#03111a;box-shadow:0 0 14px #3ad8ff8a}.vetro .compose .send{border-color:#9df4ffb5;box-shadow:0 0 12px #3ad8ff41;background:radial-gradient(circle,#14526a,#082635 75%)}.vetro .compose .composer-pill{display:flex;flex:1;align-items:center;min-width:0;border:1px solid #8abfce8a;background:#132a3c48;border-radius:28px;position:relative;height:45px;padding:0 40px 0 12px}.vetro .compose textarea{width:100%;height:40px;min-height:40px;max-height:40px;resize:none;flex:none;border:0;border-radius:0;background:transparent;color:#eaf8ff;box-shadow:none;padding:10px 0;font:400 12px/1.6 Poppins;outline:none}.vetro .compose textarea:focus{box-shadow:none;border:0}.vetro .compose textarea::placeholder{color:#d6e6ec}.vetro .compose .attachment-pick{position:absolute;right:5px;top:4px;width:35px;height:35px;border:0;background:none;box-shadow:none;color:#d6f5ff}.vetro .compose .attachment-pick svg{width:22px;height:22px}.vetro .compose-note{display:none}.vetro .section-page{padding:0 0 70px}.vetro .section-hub{bottom:20px}.vetro .display-glass-controls{display:none}
+@media(max-width:438px){.vetro{--screen-h:100dvh}.vetro .app{width:100%;max-width:none;margin:0;border:0;border-radius:0;min-height:100dvh;padding:10px 15px 20px}.vetro .menu-shell{width:100%;border-radius:0}.vetro .assistant-glass{border:0;border-radius:0;width:100%;max-width:none;padding:10px 15px 27px}.vetro .home-display{padding:0 5px}.vetro .top{height:58px}.vetro .app:after,.vetro .assistant-glass:after{top:72px;bottom:13px;left:9px;right:9px}.vetro .home-greeting{margin:8px 0 14px}.vetro .glass-finances{min-height:121px}.vetro .glass-figure{min-height:116px}.vetro .command-zone{height:clamp(270px,38dvh,340px);margin:5px 0 8px}.vetro .status-label{font-size:13px}.vetro .product-status{min-height:45px}.vetro .menu-shell .network{top:26%;bottom:16%;left:4%;right:4%}.vetro .display-header{height:58px;min-height:58px}.vetro .compose-row{gap:8px}.vetro .compose .display-icon-btn,.vetro .compose .send{width:42px;height:42px}.vetro .display-status{min-height:clamp(180px,29dvh,244px)}.vetro .message-block,.vetro .message.user .message-block{font-size:13px}.vetro .dialogue{gap:18px}.vetro .message-label{font-size:12px}.vetro .message,.vetro .message.user{padding:11px 13px}}
+@media(max-width:350px){.vetro .app{padding:9px 11px 15px}.vetro .home-display{padding:0 3px}.vetro .home-greeting h1{font-size:19px}.vetro .cash-label{font-size:11px}.vetro .glass-number,.vetro .glass-figure:first-child .glass-number{font-size:25px}.vetro .cash-value-row{gap:2px}.vetro .privacy-toggle{width:25px}.vetro .funds-ring{width:94px;height:83px}.vetro .funds-ring svg{width:94px;height:91px}.vetro .funds-ring b{font-size:20px;top:34px}.vetro .glass-stat-detail{font-size:11px}.vetro .command-zone{height:255px}.vetro .command-zone .hub-button{width:132px;height:132px}.vetro .orbit-action{width:68px;height:68px}.vetro .orbit-action .orbit-label{font-size:11px}.vetro .node{--disc-size:42px;--node-width:58px}.vetro .node-label{font-size:9px}.vetro .menu-shell .network{left:3%;right:3%}.vetro .compose-row{gap:5px}.vetro .compose .display-icon-btn,.vetro .compose .send{width:36px;height:36px}.vetro .compose .composer-pill{height:40px;padding-left:9px}.vetro .compose textarea{height:36px;font-size:11px}.vetro .compose .attachment-pick{top:2px}}
+@media(max-height:690px){.vetro .home-greeting{margin:2px 0 10px}.vetro .top{height:51px}.vetro .glass-finances{min-height:105px}.vetro .glass-figure{min-height:103px}.vetro .command-zone{height:253px;margin:1px 0 6px}.vetro .command-zone .hub-button{width:136px;height:136px}.vetro .orbit-action{width:67px;height:67px}.vetro .orbit-action .orbit-disc svg{width:27px;height:27px}.vetro .orbit-action .orbit-label{font-size:11px}.vetro .product-status{min-height:42px}.vetro .node{--disc-size:42px;--node-width:60px}.vetro .node-label{font-size:9.5px}.vetro .menu-shell .network{top:23%;bottom:13.5%}.vetro .display-status{min-height:165px}.vetro .radar{width:106px;height:106px}.vetro .wave-group{gap:2px}.vetro .display-header{height:51px;min-height:51px}.vetro .dialogue{gap:12px;padding-top:7px}.vetro .message,.vetro .message.user{padding:10px 12px}.vetro .message-block,.vetro .message.user .message-block{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.vetro .command-zone .hub-button,.vetro .menu-core,.vetro .orbit-action{animation:none}}
+
+/* Match the reference: uniform glowing white line icons, readable three dots. */
+.vetro .orbit-disc svg path[d$="h.2"],.vetro .node-disc svg path[d$="h.2"]{stroke-width:3.7}
+.vetro .node[data-page="varie"] .node-disc svg path{stroke-width:4}
+.vetro .node[data-page="liste"] .node-disc svg path:nth-child(-n+3){stroke-width:3.5}
+.vetro .product-status .status-chevron{display:grid;place-items:center}
+
+/* Preserve the home information behind the mosaic, but replace its controls. */
+.vetro:has(.overlay.open) .command-zone{visibility:hidden}
+@media(min-height:700px){.vetro .home-display{min-height:calc(var(--screen-h) - 109px);display:flex;flex-direction:column}.vetro .home-display .command-zone{flex:1 0 auto;min-height:280px}.vetro .command-stage{max-height:355px}.vetro .home-display .product-display{margin-top:auto}.vetro .glass-finances{flex-shrink:0}}
+.vetro .app .home-display button:focus-visible,.vetro .menu-shell button:focus-visible,.vetro .assistant-glass button:focus-visible{outline:2px solid #bcfaff;outline-offset:3px}
+
+/* CORE — display vetro: logo panoramico, anelli ottici e pittogrammi ad alta luminosità */
+.vetro{--edge-cyan:#9af7ff;--edge-white:#e5feff;--beam:#29dcff}
+.vetro .app:has(.home-display){display:flex;flex-direction:column;min-height:var(--screen-h);padding-top:7px;padding-bottom:19px}
+.vetro .app:has(.home-display)>#content{flex:1;display:flex;flex-direction:column;min-height:0}
+.vetro .top{display:grid;grid-template-columns:1fr;justify-items:center;align-items:center;height:auto;min-height:0;margin:0 0 4px;gap:0}
+.vetro .top .brand{position:relative;width:100%;height:auto;max-width:none;aspect-ratio:2.28;overflow:hidden;isolation:isolate}
+.vetro .top .brand img{position:absolute;inset:auto;top:0;left:0;width:100%;height:auto;transform:translateY(-27.5%);filter:drop-shadow(0 0 5px #3ad8ff6b) brightness(1.09);mix-blend-mode:screen;object-fit:contain;display:block}
+.vetro .app:after{top:calc(100% * 0.195);opacity:1;filter:drop-shadow(0 0 3px #aafaff) drop-shadow(0 0 8px #20dfff)}
+.vetro .app .home-display{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:100%;padding:0 5px}
+.vetro .home-greeting{margin:1px 0 9px}
+.vetro .glass-finances{flex-shrink:0;min-height:104px}
+.vetro .glass-figure,.vetro .glass-figure:first-child,.vetro .glass-figure:last-child{min-height:104px}
+.vetro .command-zone,.vetro .home-display .command-zone{height:auto;min-height:260px;flex:1 0 260px;margin:6px 0 8px;display:grid;place-items:center}
+.vetro .command-stage{height:100%;min-height:260px;max-height:350px;width:100%;max-width:398px}
+.vetro .product-display{margin:0 0 2px;flex-shrink:0}
+.vetro .home-display .product-display{margin-top:0}
+.vetro .product-status,.vetro .product-status:first-child,.vetro .product-status:last-child{min-height:42px}
+.vetro .cash-label svg,.vetro .status-ic svg{stroke:#f0fdff;stroke-width:1.9;filter:drop-shadow(0 0 2px #6de8ff75)}
+.vetro .glass-number{filter:drop-shadow(0 0 3px #84ecffb3) drop-shadow(0 0 10px #23d8ff75)}
+/* Dischi delle azioni — la luce corre sull'orlo, il pittogramma è pieno e nitido. */
+.vetro .orbit-action{
+ --tone:#a9f6ff;
+ border:1.8px solid #bdfaff;
+ background:radial-gradient(ellipse at 42% 28%,#347e996b 0%,#153b50b0 25%,#071925 70%);
+ box-shadow:inset 0 0 6px #b4faff80,inset 0 0 19px #3cdeff41,0 0 4px #b7f5ffb3,0 0 12px #38dfff75,0 0 27px #21bbfa36;
+ color:#f1feff;isolation:isolate
+}
+.vetro .orbit-action:before{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid #b9f1ff36;pointer-events:none}
+.vetro .orbit-action:after{content:"";position:absolute;inset:-1.5px;border-radius:50%;pointer-events:none;background:conic-gradient(from 220deg,transparent 0deg,#22d6ff00 60deg,#ddffff 100deg,#54e8ff 132deg,transparent 165deg,transparent 272deg,#f0ffff 315deg,transparent 355deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#fff calc(100% - 1.8px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#fff calc(100% - 1.8px));filter:drop-shadow(0 0 4px #6ff8ff)}
+.vetro .orbit-action .orbit-disc{color:#f3feff}
+.vetro .orbit-action .orbit-disc svg{width:clamp(31px,9vw,38px);height:clamp(31px,9vw,38px);stroke-width:2.15;filter:drop-shadow(0 0 1px #e6ffff) drop-shadow(0 0 4px #59eaffc0) drop-shadow(0 0 9px #35d4ff70)}
+.vetro .orbit-action .orbit-label{color:#f3fcff;font-weight:600;font-size:12px;text-shadow:0 0 6px #6ce4ff40}
+.vetro .orbit-action:hover{border-color:white;box-shadow:inset 0 0 15px #8df7ff7c,0 0 8px #d4ffff,0 0 24px #35deff98}
+/* Il nucleo ha un bordo ciano-bianco a sezioni, come una lente illuminata. */
+.vetro .command-zone .hub-button,.vetro .menu-core,.vetro .radar{
+ border:4px solid #9af4ff;
+ background:radial-gradient(circle,#0b304455 0%,#071c29 37%,#04121c 68%,#144966 90%,#071925 100%);
+ box-shadow:inset 0 0 3px #d7ffff,inset 0 0 13px #57dfff86,0 0 3px #fff,0 0 11px #4deaffc7,0 0 27px #25c9ff80,0 0 43px #1bb6ff42;
+ animation:coreBrilliant 4s ease-in-out infinite
+}
+.vetro .command-zone .hub-button:before,.vetro .menu-core:before,.vetro .radar:before{
+ content:"";position:absolute;inset:-11px;border-radius:50%;border:1px solid #b6faff9d;pointer-events:none;background:conic-gradient(from -35deg,transparent 0deg,#50e9ff 21deg,#efffff 51deg,#39deff 77deg,transparent 109deg,transparent 213deg,#20c7ff 240deg,#c7ffff 258deg,#4ceaff 278deg,transparent 302deg);
+ -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 2.7px),#fff calc(100% - 1.7px));mask:radial-gradient(farthest-side,#0000 calc(100% - 2.7px),#fff calc(100% - 1.7px));filter:drop-shadow(0 0 5px #30dfff)
+}
+.vetro .command-zone .hub-button:after,.vetro .menu-core:after{content:"";position:absolute;inset:6px;border:1px dashed #b5f6ffb0;border-radius:50%;box-shadow:inset 0 0 6px #25b8ff5a,0 0 7px #36dcff56;pointer-events:none}
+.vetro .command-zone .hub-button .logo-slice{filter:brightness(1.13) drop-shadow(0 0 6px #53dfff94)}
+.vetro .menu-core .logo-slice{filter:brightness(1.13) drop-shadow(0 0 5px #53dfff94)}
+@keyframes coreBrilliant{
+ 0%,100%{box-shadow:inset 0 0 5px #d0ffff,inset 0 0 14px #4de6ff82,0 0 3px white,0 0 10px #42e7ffa0,0 0 27px #22cfff76,0 0 41px #1da7ff40}
+ 50%{box-shadow:inset 0 0 7px #e7ffff,inset 0 0 21px #4de6ffb2,0 0 5px white,0 0 14px #42e7ffe0,0 0 31px #22cfff9c,0 0 46px #1da7ff51}
+}
+.vetro .orbit-rings .ring-line{stroke:#8aeaff;stroke-opacity:.8;stroke-width:1}
+.vetro .orbit-rings .orbit-point,.vetro .wire-dot{fill:#e7ffff;filter:drop-shadow(0 0 3px #a8ffff) drop-shadow(0 0 6px #1bdfff)}
+/* Mosaico: intensità equivalente su tutti i colori, linee bianche e pittogrammi più robusti. */
+.vetro .menu-shell{background:#010a1270}
+.vetro .menu-shell .network{top:29%;bottom:16.5%}
+.vetro .node-disc{
+ border:1.6px solid color-mix(in srgb,var(--tinta) 65%,white);
+ background:radial-gradient(circle at 42% 25%,color-mix(in srgb,var(--tinta) 30%,#18313e),color-mix(in srgb,var(--tinta) 13%,#0a1a28) 40%,#04111c 82%);
+ box-shadow:inset 0 0 6px color-mix(in srgb,var(--tinta) 44%,transparent),inset 0 0 15px color-mix(in srgb,var(--tinta) 23%,transparent),0 0 5px color-mix(in srgb,var(--tinta) 66%,transparent),0 0 14px color-mix(in srgb,var(--tinta) 33%,transparent)
+}
+.vetro .node-disc:before{border:1px solid color-mix(in srgb,var(--tinta) 35%,transparent);inset:3px}
+.vetro .node-disc svg{
+ width:clamp(25px,7vw,31px);height:clamp(25px,7vw,31px);
+ stroke:color-mix(in srgb,var(--tinta) 18%,white);stroke-width:2.1;
+ filter:drop-shadow(0 0 2px color-mix(in srgb,var(--tinta) 67%,white)) drop-shadow(0 0 5px color-mix(in srgb,var(--tinta) 75%,transparent))
+}
+.vetro .node-label{color:#f2fbff;font-weight:600;text-shadow:0 1px 3px #000,0 0 5px #000}
+.vetro .node[data-page=mie] .node-disc svg path:first-child{fill:currentColor;stroke-width:.4}
+.vetro .node[data-page=mie] .node-disc svg path:nth-child(2){fill:currentColor;stroke-width:.9}
+.vetro .node[data-page=dashboard] .node-disc svg path:nth-child(n+2){fill:currentColor;fill-opacity:.55}
+.vetro .node[data-page=varie] .node-disc svg path{stroke-width:4.7}
+.vetro .node[data-page=liste] .node-disc svg path:nth-child(-n+3){stroke-width:3.9}
+.vetro .orbit-action[data-assistant=chat] .orbit-disc svg path:nth-child(n+2){stroke-width:3.5}
+.vetro .wire{stroke:#72e8ff;stroke-opacity:.66;stroke-width:1.2;filter:drop-shadow(0 0 2px #29dfff9c)}
+.vetro .wire.perimeter{stroke-opacity:.35}
+.vetro .wire.alt{stroke-opacity:.17}
+.vetro .wire.flow{stroke-opacity:.65}
+.vetro .radar .eye-slice{filter:brightness(1.15) drop-shadow(0 0 5px #53eaff)}
+.vetro .wave-group i{background:#c0fdff;box-shadow:0 0 4px #64f3ff,0 0 11px #14cfff}
+.vetro .compose .display-icon-btn,.vetro .compose .send{border-color:#b6faff;box-shadow:inset 0 0 8px #52dfff3d,0 0 8px #31e0ff50}
+.vetro .compose .display-icon-btn svg,.vetro .compose .send svg{stroke-width:2.1;filter:drop-shadow(0 0 4px #41eaff95)}
+.vetro .compose .attachment-pick{border:0;box-shadow:none}
+@media(min-height:780px){.vetro .app:has(.home-display){padding-top:8px}.vetro .glass-finances,.vetro .glass-figure{min-height:115px}.vetro .home-greeting{margin:5px 0 12px}.vetro .command-zone,.vetro .home-display .command-zone{min-height:292px;flex-basis:292px}.vetro .command-stage{min-height:292px}.vetro .product-status,.vetro .product-status:first-child,.vetro .product-status:last-child{min-height:46px}}
+@media(max-height:700px){.vetro .top .brand{aspect-ratio:2.75}.vetro .top .brand img{transform:translateY(-29%)}.vetro .app:has(.home-display){padding-top:3px}.vetro .app:after{top:17%}.vetro .home-greeting{margin:0 0 5px}.vetro .glass-finances,.vetro .glass-figure{min-height:95px}.vetro .command-zone,.vetro .home-display .command-zone{min-height:245px;flex-basis:245px;margin:2px 0 5px}.vetro .command-stage{min-height:245px}.vetro .orbit-action .orbit-disc svg{width:30px;height:30px}.vetro .product-status,.vetro .product-status:first-child,.vetro .product-status:last-child{min-height:39px}.vetro .menu-shell .network{top:28%;bottom:13%}}
+@media(prefers-reduced-motion:reduce){.vetro .command-zone .hub-button,.vetro .menu-core,.vetro .radar{animation:none}}
+
+/* Menu compatto: le tre categorie sono raccolte in un unico pannello di vetro. */
+.vetro .products-dropdown{width:100%;margin:0 0 2px;border:1px solid #78dff99b;border-radius:12px;background:linear-gradient(115deg,#17405675,#071d2b88 50%,#14384a7a);box-shadow:inset 0 0 11px #34d7ff21,0 0 9px #31cfff38;overflow:hidden;flex-shrink:0}
+.vetro .products-summary{display:grid;grid-template-columns:30px minmax(0,1fr) auto 17px;gap:8px;align-items:center;padding:11px 9px;min-height:53px;cursor:pointer;list-style:none;color:#eefcff;user-select:none;outline-offset:-3px}
+.vetro .products-summary::-webkit-details-marker{display:none}
+.vetro .products-summary::marker{content:""}
+.vetro .products-summary .status-ic svg{color:#e9ffff;filter:drop-shadow(0 0 4px #35d7ffaa);stroke-width:2}
+.vetro .products-summary-label{font:600 clamp(12px,3.8vw,15px)/1.2 Poppins,system-ui;color:#effbff;text-shadow:0 0 7px #48dfff44}
+.vetro .products-alert-count{font:600 11px/1.2 Space,system-ui;white-space:nowrap;color:#c5f8ff;text-shadow:0 0 6px #38d7ff91}
+.vetro .products-disclosure{display:grid;place-items:center;transform:rotate(90deg);transition:transform .28s ease;color:#dbfcff;filter:drop-shadow(0 0 4px #5fefff)}
+.vetro .products-dropdown[open] .products-disclosure{transform:rotate(-90deg)}
+.vetro .products-dropdown[open] .products-summary{border-bottom:1px solid #6be4ff5a;background:linear-gradient(110deg,#27718a32,transparent)}
+.vetro .products-dropdown .product-grid{padding:0 9px}
+.vetro .products-dropdown .product-grid .product-status{padding:8px 0;min-height:43px;grid-template-columns:29px minmax(0,1fr) 24px 12px}
+.vetro .products-dropdown .product-grid .product-status:last-child{border-bottom:0}
+.vetro .products-summary:hover{background:#62dfff13}
+.vetro .products-summary:focus-visible{outline:2px solid #a9f6ff}
+@media(max-width:350px){.vetro .products-summary{gap:6px;padding:10px 7px}.vetro .products-alert-count{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.vetro .products-disclosure{transition:none}}
+
+
+/* ─────────────────────────────────────────────────────────────
+   Quattro correzioni al Display di vetro. Stanno in fondo e
+   in un blocco a parte apposta: cosi' si vede subito cos'e' mio
+   e lo si toglie in un pezzo solo se non convince.
+   ───────────────────────────────────────────────────────────── */
+
+/* 1. IL VELO DEL MENU.
+   Il velo c'era gia', scritto due volte e bene; una regola piu' in
+   basso lo spegneva (`background:none;backdrop-filter:none`), e
+   restava solo la tinta della conchiglia al 44%: troppo poco per
+   coprire «186,40 €» e la lista prodotti, che finivano sotto le
+   etichette dei nodi. Intanto il banner si spegneva lo stesso (97,5
+   → 57,9 di luminosita' media), e il logo diventava grigio sporco.
+   Un velo solo su tutto sistema tutt'e due le cose. */
+.vetro .overlay.open{
+  background:rgba(0,7,13,.88) !important;
+  -webkit-backdrop-filter:blur(7px) saturate(.75) !important;
+  backdrop-filter:blur(7px) saturate(.75) !important;
+}
+
+/* 2. «MOSTRA IMPORTI» ERA 30x30.
+   L'unico bersaglio sotto i 44px di Apple, ed e' il comando della
+   cosa piu' delicata che c'e' sullo schermo. Il disegno resta di 30:
+   si allarga solo la zona che il dito colpisce, con un riquadro
+   invisibile. Cosi' non si sposta niente nel riquadro dei soldi. */
+.vetro .privacy-toggle{position:relative}
+.vetro .privacy-toggle::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);width:44px;height:44px
+}
+
+/* 3. IL LOGO NEL NUCLEO ERA UN RETTANGOLO NERO.
+   `mix-blend-mode:screen` c'era: il nero doveva sparire. Non spariva
+   perche' `.hub-button` ha `isolation:isolate`, che chiude il gruppo,
+   e il `filter` sul logo stesso lo chiude un'altra volta: il miscuglio
+   non trovava piu' lo sfondo con cui fondersi.
+   Provata anche una maschera circolare: peggiora, mangia il bagliore
+   delle lettere. Quindi niente maschera, solo il gruppo riaperto. */
+.vetro .hub-button,.vetro .menu-core{isolation:auto !important}
+.vetro .hub-button .logo-slice,.vetro .menu-core .logo-slice{filter:none !important}
+
+/* 4. BOLLETTA, rimessa in alto al centro.
+   Le altre quattro stanno ai quattro angoli; il posto libero e'
+   sopra il nucleo, dentro la zona dei comandi. */
+.vetro .orbit-action[data-page="bolletta"]{z-index:5}
+
+/* ─────────────────────────────────────────────────────────────
+   4. IL BANNER: ERA TAGLIATO, NERO E FERMO.
+   ───────────────────────────────────────────────────────────── */
+
+/* Misurato, non a occhio. Dentro `marchio.webp` (760x760) il disegno
+   sta alle righe 212..573: occhi e JARVIS fino alla 535, poi una
+   banda vuota (536..555) e la scritta piccola «YOUR PERSONAL HOME
+   ASSISTANT» (556..575). La finestra del banner era alta 158px e il
+   disegno ne chiedeva 171: tagliava le punte degli occhi sopra e la
+   scritta piccola a meta' sotto. Il disegno toccava le righe 8..165
+   di una finestra che va da 8 a 166 - zero margine da nessuna parte.
+   Di qui l'aria di francobollo incollato storto.
+
+   La finestra non si puo' allargare: l'app riempie gia' lo schermo
+   esatto su SE, 15 e Pro Max (0 px di scorrimento su tutti e tre).
+   Quindi si rimpicciolisce il disegno dentro, dell'8%, e lo si
+   centra sulla banda vuota: la scritta piccola resta fuori di netto
+   invece di essere tranciata, e sopra e sotto restano 8px d'aria.
+
+   I conti: la finestra deve mostrare le righe 193.5..553.5 (360
+   righe della sorgente). 360 righe = 158px, quindi il quadrato va
+   reso a 760 * 158/360 = 333.6px, che su un riquadro di 360 fa il
+   92.7%; e va alzato di 193.5 * 333.6/760 = 84.9px, che del suo
+   stesso lato fa il 25.45%. */
+.vetro .top .brand img{
+  width:92.7%;
+  left:3.65%;                     /* (100 - 92.7) / 2: centrato */
+  transform:translateY(-25.45%);
+}
+
+/* Il nero del rettangolo non spariva. `mix-blend-mode:screen` fonde
+   col fondo del contesto d'impilamento che sta sopra, e il riquadro
+   aveva `isolation:isolate`: l'immagine si fondeva col nulla dentro
+   se stessa, cioe' con niente, e il nero restava nero. Misurato: nel
+   punto in alto a sinistra lo schermo dava [18,33,32] con l'immagine
+   e [37,76,87] senza - piu' SCURO, mentre «screen» puo' solo
+   schiarire. Tolta l'isolamento, il nero si fonde con la sfumatura
+   della pagina e sparisce davvero. */
+.vetro .top .brand{isolation:auto}
+
+/* E non bastava. Il nero restava: misurato, fra `screen` e `normal`
+   cambiava il 5% dei pixel del banner, cioe' la fusione quasi non
+   faceva niente, e il rettangolo si vedeva a occhio nudo. Invece di
+   inseguire quale contesto d'impilamento la stesse mangiando, la
+   trasparenza e' finita DENTRO l'immagine: `marchio.webp` adesso ha
+   un canale alfa pari a quanto il pixel e' acceso, cosi' il nero e'
+   vuoto davvero e non dipende piu' da come il browser impila le
+   cose. Costa 12KB in piu' (25 -> 37), una volta sola, in cache.
+   Niente piu' fusione, che con l'alfa non serve e mentiva. */
+.vetro .top .brand img{mix-blend-mode:normal}
+
+/* E un respiro, perche' fermo era noioso. Lento (5.5s), piccolo
+   (scala 1.018, cioe' 6px su 333: resta dentro gli 8px d'aria) e
+   senza spostare niente in pagina, perche' la trasformazione non
+   occupa spazio. */
+@keyframes respiroMarchio{
+  0%,100%{transform:translateY(-25.45%) scale(1);
+          filter:drop-shadow(0 0 5px #3ad8ff55) brightness(1.02)}
+  50%    {transform:translateY(-25.45%) scale(1.018);
+          filter:drop-shadow(0 0 17px #3ad8ffa6) brightness(1.15)}
+}
+.vetro .top .brand img{animation:respiroMarchio 5.5s ease-in-out infinite}
+
+/* Chi ha chiesto meno animazioni al telefono le ottiene. */
+@media (prefers-reduced-motion: reduce){
+  .vetro .top .brand img{animation:none}
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5. LA RETE ERA FERMA, E IL NUCLEO NON DICEVA NIENTE.
+   ───────────────────────────────────────────────────────────── */
+
+/* Misurato prima di toccare niente: fra fotogrammi a 0,4s di distanza
+   nella zona della rete si muoveva lo 0,88% dei pixel, con uno scarto
+   medio di 0,65 su 255. Praticamente un disegno fermo. Le cause: il
+   segnale correva su 5 raggi su 15, con un trattino di 3 unita' ogni
+   92 e un giro da 13 secondi - un puntino lento che quasi non si
+   vedeva. Adesso corre su tutti e quindici (sfasati), due impulsi per
+   filo invece di uno, e il giro dura 5,5s. */
+.vetro .wire.flow{
+  stroke-dasharray:6 46;
+  animation-duration:5.5s;
+  stroke-opacity:.8;
+}
+
+/* E i nodi respirano a turno, cosi' non sono quindici lampadine
+   accese fisse ma una rete dove qualcosa succede sempre. Il ritardo
+   lo da' l'indice, che il mosaico gia' mette in `--n`. */
+@keyframes neurone{
+  0%,100%{box-shadow:0 0 18px color-mix(in srgb,var(--tinta) 16%,transparent),
+                     inset 0 0 15px color-mix(in srgb,var(--tinta) 12%,transparent)}
+  50%    {box-shadow:0 0 30px color-mix(in srgb,var(--tinta) 42%,transparent),
+                     inset 0 0 20px color-mix(in srgb,var(--tinta) 26%,transparent)}
+}
+.vetro .overlay.open .node-disc{
+  animation:neurone 3.4s ease-in-out infinite;
+  animation-delay:calc(var(--n, 0) * -0.23s);
+}
+
+/* IL NUCLEO CHE ESPRIME POTENZA.
+   Era azzurro fisso. Adesso il colore gira lento (9s) su tre
+   stazioni - ghiaccio, viola, verde acqua - restando dentro la
+   famiglia dell'app: non diventa un semaforo, da' l'idea che dentro
+   ci sia qualcosa che lavora.
+
+   Si fa ruotando la tinta di TUTTO il nucleo, non colorando i pezzi
+   uno per uno: il bordo, l'anello a sezioni del `::before` e il
+   marchio dentro virano insieme, invece di finire uno viola e uno
+   azzurro. Il marchio poi e' un'immagine, e il suo colore a parole
+   non si cambia.
+
+   Il selettore e' quello lungo del suo disegno (`.command-zone
+   .hub-button`): uno piu' corto perdeva, e la prima versione di
+   questa regola infatti non faceva niente. `coreBrilliant` resta e
+   continua a muovere il bagliore: quella lavora su `box-shadow`,
+   questa su `filter`, quindi non si pestano i piedi. */
+@keyframes potenzaNucleo{
+  0%,100%{filter:hue-rotate(0deg) saturate(1)}
+  33%    {filter:hue-rotate(34deg) saturate(1.18)}
+  66%    {filter:hue-rotate(-38deg) saturate(1.1)}
+}
+.vetro .command-zone .hub-button,.vetro .menu-core{
+  animation:coreBrilliant 4s ease-in-out infinite,
+            potenzaNucleo 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .vetro .overlay.open .node-disc,
+  .vetro .command-zone .hub-button,
+  .vetro .menu-core{animation:none}
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. IL TASTO IMPOSTAZIONI, FUORI DAL MOSAICO.
+   ───────────────────────────────────────────────────────────── */
+
+/* Sta in alto a destra, sopra il banner, dove il disegno del marchio
+   non arriva: l'inchiostro dell'immagine finisce al 97,2% della sua
+   larghezza e l'immagine e' larga il 92,7% del riquadro, quindi
+   l'angolo destro e' vuoto davvero, non a occhio.
+   Il riquadro del banner ha `overflow:hidden`, percio' il tasto sta
+   fuori da quello e dentro `.top`, in posizione assoluta: se stesse
+   dentro verrebbe tagliato. */
+.vetro .top{position:relative}
+.vetro .tasto-settaggi{
+  position:absolute;top:2px;right:0;z-index:6;
+  width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;
+  color:#bfe9f7;background:#04131ca8;
+  border:1px solid #3ad8ff3d;
+  box-shadow:0 0 10px #3ad8ff1f;
+  transition:color .2s,border-color .2s,box-shadow .2s;
+}
+.vetro .tasto-settaggi:hover,
+.vetro .tasto-settaggi:focus-visible{
+  color:#eafbff;border-color:#9df4ffa0;box-shadow:0 0 16px #3ad8ff55;
+}
+
+/* Il foglio riusa il velo del mosaico, ma il pannello dentro deve
+   stare in mezzo e non riempire tutto. */
+.vetro .overlay.impostazioni-foglio{place-items:center;padding:18px}
+.vetro .impostazioni-foglio .panel{
+  width:min(420px,100%);max-height:82vh;overflow:auto;
+}
+.vetro .impostazioni-foglio .row{
+  width:100%;text-align:left;cursor:pointer;background:none;
+}
+
+
+════════════════════════════════════════════════════════════════════
+   5.  FILE: styles/vetro-pagine.css   (124 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ══════════════════════════════════════════════════════════════
+   LE PAGINE INTERNE, VESTITE DI VETRO
+
+   Gaetano ha chiesto lo stesso stile su tutta l'app. Le pagine sono
+   diciotto e fanno diecimila righe: riscriverle voleva dire rompere
+   della logica vera per cambiare dei colori. Quindi le pagine non si
+   toccano. `components/vetro/Cornice.jsx` le mette dentro `.vetro`,
+   e questo foglio traduce le classi che gia' usano nello stile del
+   suo disegno.
+
+   La traduzione, classe per classe:
+     .testata        -> .section-head   (la fascia col titolo)
+     .lucina         -> .vis            (la visiera dell'icona)
+     .carta          -> .panel          (il riquadro)
+     .tocco/.anello  -> i tasti del vetro
+   Quello che non ha un corrispettivo resta com'e': il tema dell'app
+   e' gia' scuro e azzurro, quindi non stona.
+
+   Si carica DOPO `vetro.css`, cosi' vince sulle sue regole a parita'
+   di peso senza dover mettere `!important` dappertutto.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. IL GUSCIO ──
+   La pagina porta con se' il suo contenitore (`jarvis-ui alone
+   mx-auto max-w-3xl px-4 pb-24 pt-6`), pensato per quando sopra
+   c'era la barra. Dentro il riquadro di vetro quei margini si
+   sommano ai suoi e la pagina finisce stretta in mezzo. Si
+   azzerano. E gli aloni dell'app (`.alone::before`) si spengono:
+   il fondo ora lo fa il vetro, due sfondi sovrapposti fanno
+   fango. */
+.vetro .section-page .jarvis-ui,
+.vetro .section-page .alone{
+  max-width:none;
+  padding:0;
+  margin:0;
+}
+.vetro .section-page .alone::before,
+.vetro .section-page .alone::after{display:none}
+
+/* ── 2. LA FASCIA DEL TITOLO ──
+   La forma c'e' gia' (visiera + titolo + due righe di testo): e'
+   la stessa del suo `.section-head`. Cambia il vestito: fondo in
+   sfumatura, filetto ciano a sinistra, angoli a destra. */
+.vetro .section-page .testata{
+  display:flex;align-items:center;gap:13px;
+  background:linear-gradient(90deg,#163d59,#091622);
+  border:1px solid #3ad8ff33;
+  border-left:2px solid var(--cyan);
+  border-radius:0 14px 14px 0;
+  padding:17px;
+  margin-bottom:16px;
+  box-shadow:0 0 23px #288ece24;
+}
+.vetro .section-page .testata::before,
+.vetro .section-page .testata::after{display:none}
+
+/* La visiera: la sua e' 48x48 con l'icona a 27. Quella dell'app e'
+   64x64, che dentro la fascia stretta sfonda. */
+.vetro .section-page .testata .lucina{
+  width:48px;height:48px;flex:0 0 48px;
+}
+.vetro .section-page .testata .lucina svg{width:27px;height:27px}
+
+/* ── 3. I RIQUADRI ──
+   `.carta` era un vetrino bianco al 6%. Il suo `.panel` e' una
+   lastra blu con un bordo tenue: la stessa cosa, ma della famiglia
+   giusta. */
+.vetro .section-page .carta{
+  background:linear-gradient(145deg,var(--panel2),var(--panel));
+  border:1px solid #8bc8ff1b;
+  border-radius:var(--radius);
+  box-shadow:0 10px 24px #0003;
+  backdrop-filter:none;
+}
+
+/* ── 4. I TASTI ──
+   Il kit li marca con `.tocco`. Qui prendono il bordo e il bagliore
+   del vetro, lasciando alle utility il colore di sfondo di chi ha
+   un suo tono (il tasto che cancella resta rosso). */
+.vetro .section-page .tocco{
+  border-radius:11px;
+  transition:border-color .2s,box-shadow .2s,transform .12s;
+}
+.vetro .section-page .tocco:active{transform:scale(.97)}
+
+/* ── 5. I CAMPI ──
+   Stessa forma della riga di scrittura della chat, che e' sua. */
+.vetro .section-page input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.vetro .section-page select,
+.vetro .section-page textarea{
+  background:#0521339c;
+  border:1px solid #5cc3e358;
+  border-radius:10px;
+  color:#ecf9ff;
+}
+.vetro .section-page input:focus,
+.vetro .section-page select:focus,
+.vetro .section-page textarea:focus{
+  border-color:#9df4ff;
+  box-shadow:0 0 10px #3ad8ff24;
+  outline:none;
+}
+
+/* ── 6. SPAZIO PER IL MOSAICO ──
+   Il tasto sta fisso in fondo, al centro: senza questo copre
+   l'ultima riga della pagina. */
+.vetro .section-page{padding:0 0 96px}
+
+/* ── 7. IL TASTO CHE SI TOGLIE DI MEZZO ──
+   Su una lista lunga - la Dispensa - copriva una riga di prodotto
+   mentre si scorre. Scorri in giu' e si abbassa, scorri in su o ti
+   fermi e torna. Non sparisce mai del tutto: e' l'unico modo di
+   cambiare pagina. */
+.vetro .section-hub{
+  transition:transform .26s cubic-bezier(.4,0,.2,1), opacity .26s;
+}
+.vetro .section-hub.scostato{
+  transform:translateX(-50%) translateY(84px);
+  opacity:.25;
+}
+@media (prefers-reduced-motion: reduce){
+  .vetro .section-hub{transition:opacity .2s}
+  .vetro .section-hub.scostato{transform:translateX(-50%);opacity:.35}
+}
+
+
+════════════════════════════════════════════════════════════════════
+   6.  FILE: styles/mobile-overrides.css   (47 righe)
+════════════════════════════════════════════════════════════════════
+
+/* styles/mobile-overrides.css — le poche cose che servono solo sul telefono.
+ *
+ * Era lungo 8,5 KB e 55 !important: griglie, banner, bottoni-video e
+ * righe di tabella per la vecchia pagina Liste. Di 34 classi nominate,
+ * 31 non esistevano piu' nel codice. E' rimasto quello che riguarda
+ * davvero lo schermo stretto.
+ */
+
+@media (max-width: 480px) {
+  /* Niente scorrimento laterale e niente bande bianche ai lati. */
+  html, body, #__next {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Il colore di riserva per il rimbalzo dello scroll va su html, che sta
+   * sotto a tutto. Prima era anche su #__next: quel contenitore avvolge
+   * l'intera app, quindi sotto i 480px stendeva una lastra opaca sopra la
+   * sfumatura del body e sopra qualunque alone. Sul telefono — cioe' dove
+   * l'app si usa — lo sfondo era un rettangolo piatto e basta. */
+  html {
+    background-color: #0b2b31;
+  }
+
+  .app-shell,
+  .page-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Nessuna immagine o video deve sfondare lo schermo.
+   *
+   * Qui c'era anche `height: auto !important`, e faceva danni: un video
+   * messo a riempire il suo contenitore (`height: 100%`, `object-fit:
+   * cover`) non poteva vincere contro un !important, e si riduceva alla
+   * sua altezza naturale. Il video di sfondo della schermata di accesso
+   * era cosi': sul telefono si vedeva come un riquadro in alto invece che
+   * a tutto schermo. A non far sfondare niente basta max-width; l'altezza
+   * automatica e' gia' il comportamento normale del browser, imporla
+   * serviva solo a togliere la scelta a chi ne ha bisogno. */
+  img, video, canvas, svg {
+    max-width: 100%;
+  }
+}
+
+
+════════════════════════════════════════════════════════════════════
+   7.  FILE: components/vetro/Display.jsx   (296 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ── IL DISPLAY DI VETRO ──
+ *
+ * La home che ha disegnato Gaetano, portata nell'app.
+ *
+ * Il suo file era una pagina sola da 1037 KB con i numeri scritti a
+ * mano: «186,40 €», «39%», «Buongiorno, Gaetano». Qui la forma e'
+ * la sua - il foglio di stile e' il suo, verificato identico al
+ * pixel - e i numeri arrivano da fuori, come proprieta'.
+ *
+ * Questo pezzo non legge niente e non salva niente: riceve i numeri
+ * gia' fatti e i gesti gia' pronti. Tutto quello che tocca i dati sta
+ * in pages/home.js, dov'era prima.
+ *
+ * I nomi delle classi sono i suoi, parola per parola: styles/vetro.css
+ * e' il suo foglio rinchiuso sotto `.vetro`, e cambiare un nome qui
+ * vorrebbe dire perdere la regola che lo veste.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import SegnoVetro from './Segni';
+import Mosaico, { SEZIONI_VETRO } from './Mosaico';
+import Impostazioni from './Impostazioni';
+/* `soldi` e non un formattatore scritto qui: la casa ha una regola, e
+   questa e' la riga che la porta. Un numero che non si e' potuto
+   leggere si scrive «—», mai «0,00 €» - che e' il peggiore dei numeri
+   sbagliati, perche' «in tasca 0,00 €» sembra una notizia invece di
+   un guasto. Il formattatore che avevo scritto qui la scavalcava, e
+   se ne e' accorta una prova di casa, non io. */
+import { soldi } from '../../lib/soldi';
+
+/* Il mosaico sta in un file suo: lo aprono anche le pagine interne.
+   Qui si ri-esporta perche' chi lo importava da questo file continui
+   a trovarlo. */
+export { SEZIONI_VETRO };
+
+
+/* Coperto: quattro pallini, non lo zero. Uno zero al posto di un
+   importo nascosto si legge come «non ho niente», che e' una
+   notizia diversa da «non te lo sto mostrando». */
+/* I cinque gesti attorno al nucleo: posizione e ritardo sono i suoi. */
+const GESTI = [
+  { id: 'voce',      eti: 'Parla',     segno: 'mic',       x: 16, y: 20, rit:  0   },
+  { id: 'chat',      eti: 'Chat',      segno: 'chat',      x: 84, y: 20, rit: -1.4 },
+  { id: 'scontrino', eti: 'Scontrino', segno: 'scontrino', x: 16, y: 80, rit: -2.3 },
+  { id: 'sommelier', eti: 'Sommelier', segno: 'wine',      x: 84, y: 80, rit: -0.8 },
+  { id: 'bolletta',  eti: 'Bolletta',  segno: 'bolletta',  x: 50, y:  4, rit: -1.9 },
+];
+
+const COPERTO = '€ ••••';
+
+export default function DisplayVetro({
+  saluto, nome,
+  tasca, budget,          // budget: { disponibile, entrate, pctDisponibile } oppure null
+  daComprare, inEsaurimento, inScadenza,   // numeri, oppure null = «non lo so»
+  scoperto, onScoprire,
+  /* azioni: per ogni gesto, o `{ onClick }` o `{ accept, multiplo,
+     onFile }`. Quelli con `accept` diventano una <label>: vedi sotto. */
+  azioni,
+  /* `inerte`: quando sopra c'e' una finestra a tutto schermo, il vetro
+     dietro non deve piu' rispondere ne' al dito ne' al tasto Tab.
+     Senza, tabulando dentro la chat si finisce sui gesti nascosti
+     dietro, che non si vedono nemmeno. */
+  inerte,
+  prodottiAperti, onProdotti,
+  children,               // quello che si apre sotto: chat, scontrino, finestre
+}) {
+  const router = useRouter();
+  const [menuAperto, setMenuAperto] = useState(false);
+  const [settaggi, setSettaggi] = useState(false);
+  const hubRef = useRef(null);
+
+
+  const chiudi = () => { setMenuAperto(false); hubRef.current?.focus(); };
+
+  const vai = (via) => { setMenuAperto(false); router.push(via); };
+
+  /* «—» quando il numero non si e' potuto leggere. Uno zero sarebbe
+     una bugia tranquillizzante: «niente da comprare» non e' la stessa
+     cosa di «non ho potuto guardare». */
+  const conta = (n) => (Number.isFinite(n) ? n : '—');
+  const avvisi = [daComprare, inEsaurimento, inScadenza]
+    .filter(Number.isFinite)
+    .reduce((a, b) => a + b, 0);
+  const avvisiNoti = [daComprare, inEsaurimento, inScadenza].every(Number.isFinite);
+
+  const pct = budget?.pctDisponibile;
+
+  return (
+    /* `--brand-image` qui e non da codice: nel suo file lo metteva il
+       JavaScript leggendo il `src` dell'immagine, perche' l'immagine
+       era incorporata in base64 e non aveva un indirizzo. Adesso ce
+       l'ha, quindi basta dirlo. */
+    <>
+    <div
+      className="vetro"
+      style={{ '--brand-image': "url('/vetro/marchio.webp')" }}
+      inert={inerte ? '' : undefined}
+    >
+      <main className="app">
+        <header className="top">
+          <button
+            type="button" className="tasto-settaggi"
+            onClick={() => setSettaggi(true)}
+            aria-label="Impostazioni" aria-haspopup="dialog" aria-expanded={settaggi}
+          >
+            <SegnoVetro nome="ingranaggio" size={19} />
+          </button>
+          <div className="brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img id="brand" src="/vetro/marchio.webp" alt="JARVIS" />
+          </div>
+        </header>
+        <div id="content">
+      <section className="home-display">
+        <div className="home-greeting">
+          <h1>{saluto}{nome ? <>, <strong>{nome}</strong></> : null}</h1>
+        </div>
+
+        <div className="glass-finances">
+          <div className="glass-figure">
+            <div className="cash-label"><SegnoVetro nome="wallet" /> Soldi in tasca</div>
+            <div className="cash-value-row">
+              <div className={'glass-number' + (scoperto ? '' : ' masked-value')}>
+                {scoperto ? soldi(tasca) : COPERTO}
+              </div>
+              <button
+                type="button"
+                className="privacy-toggle"
+                onClick={onScoprire}
+                aria-label={scoperto ? 'Nascondi importi finanziari' : 'Mostra importi finanziari'}
+                aria-pressed={scoperto}
+              >
+                <SegnoVetro nome={scoperto ? 'eyeOpen' : 'eyeClosed'} size={19} />
+                <span>{scoperto ? 'Nascondi importi' : 'Mostra importi'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="glass-figure">
+            <div className={'funds-ring' + (scoperto ? '' : ' masked')}>
+              <svg viewBox="0 0 108 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gauge-light" x1="0" x2="1">
+                    <stop stopColor="#b5fbff" />
+                    <stop offset="1" stopColor="#37e6ff" />
+                  </linearGradient>
+                </defs>
+                <path d="M22 78 A42 42 0 1 1 86 78" stroke="#7ab6cb" strokeOpacity=".37" strokeWidth="8" fill="none" />
+                <path d="M17 81 A49 49 0 1 1 91 81" stroke="#9cdaf6" strokeOpacity=".27" strokeWidth="1" fill="none" />
+                {scoperto && Number.isFinite(pct) ? (
+                  <path
+                    d="M22 78 A42 42 0 1 1 86 78" pathLength="100"
+                    stroke="url(#gauge-light)" strokeWidth="8"
+                    strokeDasharray={`${pct} 100`}
+                    transform="translate(108 0) scale(-1 1)" fill="none"
+                    style={{ filter: 'drop-shadow(0 0 6px #51eeff)' }}
+                  />
+                ) : null}
+              </svg>
+              <b>{scoperto ? (Number.isFinite(pct) ? pct + '%' : '—') : '••%'}</b>
+            </div>
+            <div className="glass-stat-label">Disponibilità mensile</div>
+            <div className="glass-stat-detail">
+              {scoperto
+                ? (budget ? `${soldi(budget.disponibile)} / ${soldi(budget.entrate)}` : '—')
+                : `${COPERTO} / ${COPERTO}`}
+            </div>
+          </div>
+        </div>
+
+        <div className="command-zone">
+          <div className="command-stage">
+            <svg className="orbit-rings" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse className="ring-line" cx="200" cy="170" rx="157" ry="149" />
+              <ellipse cx="200" cy="170" rx="116" ry="115" stroke="#3ad8ff" strokeWidth=".65" strokeOpacity=".3" strokeDasharray="110 35" fill="none" />
+              <circle className="orbit-point" cx="200" cy="21" r="3.3" />
+              <circle className="orbit-point" cx="200" cy="319" r="3.3" style={{ animationDelay: '1.6s' }} />
+              <circle className="orbit-point" cx="43" cy="170" r="3.2" style={{ animationDelay: '.7s' }} />
+              <circle className="orbit-point" cx="357" cy="170" r="3.2" style={{ animationDelay: '2s' }} />
+            </svg>
+
+            <button
+              ref={hubRef}
+              type="button" className="hub-button"
+              onClick={() => setMenuAperto(true)}
+              aria-label="Apri menu JARVIS" aria-haspopup="dialog" aria-expanded={menuAperto}
+            >
+              <span className="logo-slice" aria-hidden="true" />
+            </button>
+
+            {GESTI.map((g) => {
+              const az = azioni?.[g.id] || {};
+              const posa = { '--x': g.x + '%', '--y': g.y + '%', '--tone': '#9df4ff', '--delay': g.rit + 's' };
+              const dentro = (
+                <>
+                  <span className="orbit-disc"><SegnoVetro nome={g.segno} /></span>
+                  <span className="orbit-label">{az.occupato ? 'leggo…' : g.eti}</span>
+                </>
+              );
+
+              /* ── Perche' questi non sono bottoni ──
+                 I gesti che aprono la fotocamera devono essere una
+                 <label> con dentro l'<input type=file>: un click dato
+                 dal codice a un input nascosto i browser del telefono
+                 lo ignorano, e il tasto non fa niente. E' una lezione
+                 gia' pagata in questa app - c'e' scritta in
+                 AzioneFilePiccola e la tiene ferma una prova. */
+              if (az.accept) {
+                return (
+                  <label
+                    key={g.id} className="orbit-action" data-assistant={g.id}
+                    style={posa} aria-label={g.eti}
+                  >
+                    {dentro}
+                    {!az.occupato && (
+                      <input
+                        type="file" accept={az.accept} multiple={az.multiplo} className="sr-only"
+                        onChange={(e) => {
+                          const f = az.multiplo ? e.target.files : e.target.files?.[0];
+                          e.target.value = '';
+                          if (az.multiplo ? f?.length : f) az.onFile(f);
+                        }}
+                      />
+                    )}
+                  </label>
+                );
+              }
+
+              return (
+                <button
+                  key={g.id}
+                  type="button" className="orbit-action"
+                  data-assistant={g.id}
+                  style={posa} aria-label={g.eti}
+                  onClick={az.onClick}
+                  aria-pressed={az.acceso}
+                >
+                  {dentro}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <details className="product-display products-dropdown" open={prodottiAperti}>
+          <summary
+            className="products-summary"
+            onClick={(e) => { e.preventDefault(); onProdotti?.(); }}
+          >
+            <span className="status-ic"><SegnoVetro nome="liste" /></span>
+            <span className="products-summary-label">Situazione prodotti</span>
+            <span className="products-alert-count">
+              {avvisiNoti ? `${avvisi} ${avvisi === 1 ? 'avviso' : 'avvisi'}` : '—'}
+            </span>
+            <span className="products-disclosure" aria-hidden="true"><SegnoVetro nome="chevron" size={19} /></span>
+          </summary>
+          <div className="product-grid" aria-label="Categorie prodotti">
+            <Riquadro via="/liste-prodotti" segno="cart"     eti="Da acquistare"  n={conta(daComprare)}    vai={vai} chiave="buy" />
+            <Riquadro via="/stato-scorte"   segno="stock"    eti="In esaurimento" n={conta(inEsaurimento)} vai={vai} chiave="low" />
+            <Riquadro via="/stato-scorte"   segno="calendar" eti="In scadenza"    n={conta(inScadenza)}    vai={vai} chiave="expiry" />
+          </div>
+        </details>
+      </section>
+        </div>
+      </main>
+
+      {/* ── Il mosaico ──
+          Resta nell'albero solo quando e' aperto: un dialogo nascosto
+          che sta sempre li' e' un dialogo che i lettori di schermo
+          attraversano lo stesso. */}
+      <Mosaico aperto={menuAperto} onChiudi={chiudi} />
+      <Impostazioni aperto={settaggi} onChiudi={() => setSettaggi(false)} />
+    </div>
+
+    {/* ── Quello che si apre sotto ──
+         FUORI da `.vetro`, e non e' un dettaglio. Il foglio di
+         Gaetano veste anche gli elementi nudi - `.vetro button`,
+         `.vetro p`, `.vetro input`, `.vetro svg` - perche' nel suo
+         file era un foglio globale. La chat, lo scontrino letto e il
+         voto al vino sono pezzi dell'app, con il loro vestito: messi
+         li' dentro se lo vedrebbero riscrivere sotto il naso. */}
+    {children}
+    </>
+  );
+}
+
+function Riquadro({ via, segno, eti, n, vai, chiave }) {
+  return (
+    <button type="button" className="product-status" data-products={chiave} onClick={() => vai(via)}>
+      <span className="status-ic"><SegnoVetro nome={segno} /></span>
+      <div className="status-label">{eti}</div>
+      <b className="status-count">{n}</b>
+      <span className="status-chevron"><SegnoVetro nome="chevron" size={17} /></span>
+    </button>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+   8.  FILE: components/vetro/Mosaico.jsx   (157 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ── IL MOSAICO ──
+ *
+ * Le quindici voci e la rete di fili che le unisce: la navigazione
+ * dell'app da quando la barra in basso non c'e' piu'.
+ *
+ * Sta in un file suo e non dentro il Display perche' lo aprono anche
+ * le pagine interne, dal tasto in basso a destra. Copiarlo tre volte
+ * voleva dire tre posti dove dimenticare una sezione.
+ */
+import React, { useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
+import SegnoVetro from './Segni';
+
+/* ── Le quindici sezioni del mosaico ──
+ *
+ * Le posizioni (--x, --y) e le tinte sono le sue, prese dal suo file.
+ * Gli indirizzi sono quelli veri dell'app.
+ *
+ * Il suo menu aveva «Riepilogo → dashboard», una pagina che non
+ * esiste piu': l'ha unita lui stesso alla home. Al suo posto c'e'
+ * «Condivisa», che era l'unica sezione vera che nel suo mosaico
+ * mancava. Quindici voci, quindici pagine, una per una.
+ */
+export const SEZIONI_VETRO = [
+  { id: 'scorte',  via: '/stato-scorte',        eti: 'Dispensa', segno: 'scorte',  x: 26, y: 19, tinta: '#dfc99a' },
+  { id: 'vini',    via: '/prodotti-tipici-vini', eti: 'Cantina',  segno: 'vini',    x: 50, y:  9, tinta: '#f1a8cd' },
+  { id: 'casa',    via: '/spese-casa',          eti: 'Casa',     segno: 'casa',    x: 74, y: 19, tinta: '#9de9ff' },
+  { id: 'entrate', via: '/entrate',             eti: 'Entrate',  segno: 'entrate', x: 90, y: 35, tinta: '#9bdefb' },
+  { id: 'finanze', via: '/finanze',             eti: 'Finanze',  segno: 'finanze', x: 92, y: 55, tinta: '#eed0a0' },
+  { id: 'mie',     via: '/liste-mie',           eti: 'Mie',      segno: 'mie',     x: 88, y: 73, tinta: '#e9adcf' },
+  { id: 'vestiti', via: '/vestiti-ed-altro',    eti: 'Vestiti',  segno: 'vestiti', x: 74, y: 86, tinta: '#b4e8ff' },
+  { id: 'varie',   via: '/varie',               eti: 'Varie',    segno: 'varie',   x: 50, y: 93, tinta: '#e7afd9' },
+  { id: 'cene',    via: '/cene-aperitivi',      eti: 'Cene',     segno: 'cene',    x: 26, y: 86, tinta: '#e9d2a7' },
+  { id: 'negozi',  via: '/negozi',              eti: 'Negozi',   segno: 'negozi',  x: 12, y: 73, tinta: '#c4b8ea' },
+  { id: 'spese',   via: '/spese',               eti: 'Spese',    segno: 'spese',   x:  8, y: 55, tinta: '#b6dafe' },
+  { id: 'liste',   via: '/liste-prodotti',      eti: 'Lista',    segno: 'liste',   x: 10, y: 35, tinta: '#b0e6b2' },
+];
+
+/* I cinque gesti attorno al nucleo: posizione e ritardo sono i suoi. */
+const GESTI = [
+  { id: 'voce',      eti: 'Parla',     segno: 'mic',       x: 16, y: 20, rit:  0   },
+  { id: 'chat',      eti: 'Chat',      segno: 'chat',      x: 84, y: 20, rit: -1.4 },
+  { id: 'scontrino', eti: 'Scontrino', segno: 'scontrino', x: 16, y: 80, rit: -2.3 },
+  { id: 'sommelier', eti: 'Sommelier', segno: 'wine',      x: 84, y: 80, rit: -0.8 },
+  { id: 'bolletta',  eti: 'Bolletta',  segno: 'bolletta',  x: 50, y:  4, rit: -1.9 },
+];
+
+/* ── I FILI FRA I NODI ──
+ *
+ * La stessa rete che disegnava la sua `drawNetwork`, con le stesse
+ * congiunzioni: il centro verso tutti, l'anello esterno in giro,
+ * il triangolo interno, otto diagonali scelte a mano, e un pallino
+ * che corre a meta' di ogni raggio.
+ *
+ * Le misure sono in centesimi moltiplicati per dieci, perche' il
+ * riquadro del disegno e' 1000x1000 mentre le posizioni dei nodi
+ * sono in percentuale.
+ */
+const CENTRO = [50, 52];
+/* Il giro esterno, nell'ordine in cui i nodi si toccano. L'ultimo
+   ripete il primo per chiudere l'anello. */
+const ANELLO = ['scorte', 'vini', 'casa', 'entrate', 'finanze', 'mie',
+                'vestiti', 'varie', 'cene', 'negozi', 'spese', 'liste', 'scorte'];
+
+/* Le corde che attraversano il cerchio. Prima i tre nodi al centro
+   facevano da ponte; adesso che le pagine sono dodici e stanno tutte
+   sul giro, il mezzo sarebbe vuoto. Ogni nodo si lega a quello cinque
+   posti piu' in la': cinque e dodici non hanno divisori in comune,
+   quindi la linea passa una volta sola per ciascuno e torna al punto
+   di partenza - una stella sola, non sei triangoli separati. */
+const CORDE = ANELLO.slice(0, 12).map((_, i) => [ANELLO[i], ANELLO[(i + 5) % 12]]);
+
+function fili() {
+  const dove = (id) => {
+    const s = SEZIONI_VETRO.find((v) => v.id === id);
+    return [s.x, s.y];
+  };
+  const linea = (a, b, cls, k) => (
+    <line key={k} className={'wire ' + cls} x1={a[0] * 10} y1={a[1] * 10} x2={b[0] * 10} y2={b[1] * 10} />
+  );
+  const out = [];
+  SEZIONI_VETRO.forEach((s, i) => out.push(linea(CENTRO, [s.x, s.y], '', 'r' + i)));
+  ANELLO.slice(1).forEach((id, i) => out.push(linea(dove(ANELLO[i]), dove(id), 'perimeter', 'a' + i)));
+  CORDE.forEach(([a, b], i) => out.push(linea(dove(a), dove(b), 'alt', 'd' + i)));
+  SEZIONI_VETRO.forEach((s, i) => out.push(
+    <line
+      key={'f' + i} className="wire flow"
+      x1={CENTRO[0] * 10} y1={CENTRO[1] * 10} x2={s.x * 10} y2={s.y * 10}
+      style={{ animationDelay: -(i * 0.41).toFixed(2) + 's' }}
+    />
+  ));
+  SEZIONI_VETRO.forEach((s, i) => out.push(
+    <circle
+      key={'p' + i} className="wire-dot"
+      cx={(s.x + CENTRO[0]) * 5} cy={(s.y + CENTRO[1]) * 5} r="2.3"
+      style={{ animationDelay: i * 0.19 + 's' }}
+    />
+  ));
+  return out;
+}
+
+export default function Mosaico({ aperto, onChiudi }) {
+  const router = useRouter();
+  const chiudiRef = useRef(null);
+
+  /* Esc chiude il mosaico. Il fuoco torna da dove e' partito: di
+     questo si occupa chi lo apre, che sa qual e' il suo tasto. */
+  useEffect(() => {
+    if (!aperto) return undefined;
+    const tasto = (e) => { if (e.key === 'Escape') onChiudi(); };
+    document.addEventListener('keydown', tasto);
+    chiudiRef.current?.focus();
+    return () => document.removeEventListener('keydown', tasto);
+  }, [aperto, onChiudi]);
+
+  if (!aperto) return null;
+
+  const vai = (via) => { onChiudi(); router.push(via); };
+
+  return (
+      <div
+      className="overlay open" aria-hidden="false"
+      onClick={(e) => { if (e.target === e.currentTarget) onChiudi(); }}
+    >
+      <div className="menu-shell" role="dialog" aria-modal="true" aria-label="Mosaico di navigazione JARVIS">
+        <div className="menu-top">
+          <div>
+            <h2 className="glow">Menu JARVIS</h2>
+            <p>Seleziona una sezione</p>
+          </div>
+          <button ref={chiudiRef} type="button" className="close" onClick={onChiudi} aria-label="Chiudi mosaico">×</button>
+        </div>
+        <div className="network">
+          <div className="network-grid" />
+          <div className="network-glow" />
+          <svg className="wires" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            {fili()}
+          </svg>
+          <button type="button" className="menu-core" aria-hidden="true" tabIndex={-1} onClick={onChiudi}>
+            <span className="logo-slice" />
+          </button>
+          {SEZIONI_VETRO.map((s, i) => (
+            <button
+              key={s.via}
+              type="button" className="node" data-page={s.via.slice(1)}
+              style={{ '--x': s.x + '%', '--y': s.y + '%', '--tinta': s.tinta, '--n': i }}
+              onClick={() => vai(s.via)}
+            >
+              <span className="node-disc"><SegnoVetro nome={s.segno} /></span>
+              <span className="node-label">{s.eti}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+   9.  FILE: components/vetro/Impostazioni.jsx   (79 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ── LE IMPOSTAZIONI, FUORI DAL MOSAICO ──
+ *
+ * Il mosaico e' la navigazione di tutti i giorni: dentro ci stanno le
+ * dodici pagine che si aprono per fare qualcosa. Queste sei no: tre
+ * sono pagine di settaggio (il diario di quello che ha capito Jarvis,
+ * il telefono della cucina, la casa condivisa) e tre non si
+ * raggiungevano da NESSUNA parte - esistevano in `pages/` e basta:
+ * nessun filo le collegava ne' al mosaico ne' al vecchio elenco.
+ *
+ * Sta in un foglio e non in una pagina nuova perche' sono scorciatoie,
+ * non un posto dove si lavora: si apre, si sceglie, si chiude.
+ */
+import React, { useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
+import SegnoVetro from './Segni';
+
+export const SETTAGGI = [
+  { via: '/casa',           eti: 'Casa condivisa', spiega: 'Chi e\u2019 di casa, il codice d\u2019invito, il tuo nome',
+    segno: 'home',    tinta: '#e1a4d5' },
+  { via: '/diario',         eti: 'Diario',         spiega: 'Cosa ha capito Jarvis, parola per parola',
+    segno: 'diario',  tinta: '#e6d3ad' },
+  { via: '/voce',           eti: 'Telefono cucina', spiega: 'La pagina che resta accesa e ascolta',
+    segno: 'voce',    tinta: '#9de9ff' },
+  { via: '/costi',          eti: 'Costi',          spiega: 'Quanto stai spendendo di intelligenza artificiale',
+    segno: 'finanze', tinta: '#eed0a0' },
+  { via: '/collega-google', eti: 'Collega Google', spiega: 'Google Nest e il telefono Android',
+    segno: 'volume',      tinta: '#b0e6b2' },
+  { via: '/chiavi-google',  eti: 'Chiavi Google',  spiega: 'Le chiavi dei servizi di Google',
+    segno: 'chiave',   tinta: '#c4b8ea' },
+];
+
+export default function Impostazioni({ aperto, onChiudi }) {
+  const router = useRouter();
+  const chiudiRef = useRef(null);
+
+  useEffect(() => {
+    if (!aperto) return undefined;
+    const tasto = (e) => { if (e.key === 'Escape') onChiudi(); };
+    document.addEventListener('keydown', tasto);
+    chiudiRef.current?.focus();
+    return () => document.removeEventListener('keydown', tasto);
+  }, [aperto, onChiudi]);
+
+  if (!aperto) return null;
+
+  const vai = (via) => { onChiudi(); router.push(via); };
+
+  return (
+    <div
+      className="overlay open impostazioni-foglio"
+      role="dialog" aria-modal="true" aria-label="Impostazioni"
+      onClick={(e) => e.target === e.currentTarget && onChiudi()}
+    >
+      <section className="panel">
+        <div className="panel-head">
+          <div className="title">
+            <span className="vis" style={{ '--tinta': '#9df4ff' }}><SegnoVetro nome="casa" /></span>
+            <div>
+              <h2>Impostazioni</h2>
+              <p>Quello che si regola una volta e poi si dimentica</p>
+            </div>
+          </div>
+          <button ref={chiudiRef} type="button" className="link" onClick={onChiudi}>Chiudi</button>
+        </div>
+
+        {SETTAGGI.map((v) => (
+          <button key={v.via} type="button" className="row" onClick={() => vai(v.via)}>
+            <span className="vis" style={{ '--tinta': v.tinta }}><SegnoVetro nome={v.segno} /></span>
+            <div className="details">
+              <h3>{v.eti}</h3>
+              <p>{v.spiega}</p>
+            </div>
+            <SegnoVetro nome="arrow" size={14} />
+          </button>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+  10.  FILE: components/vetro/Cornice.jsx   (86 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ── IL TELAIO DI VETRO DELLE PAGINE INTERNE ──
+ *
+ * Diciotto pagine, diecimila righe. Riscriverle una per una voleva
+ * dire rompere della logica vera per cambiare dei colori. Quindi qui
+ * non si riscrive niente: si cambia il vestito.
+ *
+ * Questo pezzo da' a ogni pagina il guscio - il riquadro di vetro,
+ * il tasto per tornare indietro, il mosaico in basso - e il resto lo
+ * fa `styles/vetro-pagine.css`, che traduce le classi dell'app
+ * (`carta`, `testata`, `lucina`, `titolo-marchio`) nello stile del
+ * vetro. Le pagine restano come sono: dentro `.vetro` cambiano
+ * aspetto da sole.
+ *
+ * Controllato prima di partire: fra le 136 classi che il foglio di
+ * Gaetano definisce e le 474 che le pagine usano, se ne scontrano
+ * due - `hidden` e `sr-only` - e fanno esattamente la stessa cosa.
+ * Quindi infilare le pagine qui dentro non le scompiglia.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import Mosaico from './Mosaico';
+import SegnoVetro from './Segni';
+
+/* Gli occhi del marchio, gia' usati sul tasto del mosaico. */
+const OCCHI = (
+  <svg className="hub-eyes" viewBox="0 0 82 27" fill="currentColor" aria-hidden="true">
+    <path d="M1 3 15 4 37 17 29 18 17 15 8 9Z" />
+    <path d="M81 3 67 4 45 17 53 18 65 15 74 9Z" />
+  </svg>
+);
+
+export default function CorniceVetro({ children }) {
+  const [menu, setMenu] = useState(false);
+  const [scostato, setScostato] = useState(false);
+  const router = useRouter();
+
+  /* ── IL TASTO CHE SI TOGLIE DI MEZZO ──
+   * Sta fisso in fondo al centro, come nel disegno. Su una pagina
+   * corta va benissimo; sulla Dispensa, che e' una lista lunga,
+   * copriva una riga di prodotto mentre si scorre - visto in una
+   * schermata, non immaginato.
+   * Quindi: scorri in giu' e si abbassa, scorri in su o ti fermi e
+   * torna. Sparire del tutto no: e' l'unico modo di cambiare pagina.
+   */
+  const ultimo = useRef(0);
+  useEffect(() => {
+    let fermo;
+    const guarda = () => {
+      const y = window.scrollY;
+      setScostato(y > 120 && y > ultimo.current);
+      ultimo.current = y;
+      clearTimeout(fermo);
+      fermo = setTimeout(() => setScostato(false), 900);
+    };
+    window.addEventListener('scroll', guarda, { passive: true });
+    return () => { window.removeEventListener('scroll', guarda); clearTimeout(fermo); };
+  }, []);
+
+  return (
+    <div className="vetro" style={{ '--brand-image': "url('/vetro/marchio.webp')" }}>
+      <main className="app">
+        <div className="section-page">
+          <button type="button" className="back" onClick={() => router.push('/home')}>
+            <SegnoVetro nome="back" size={16} />
+            Torna alla Home
+          </button>
+
+          {children}
+        </div>
+      </main>
+
+      {/* Fuori da `.app` perche' sta fisso in fondo allo schermo e
+          `.app` ha `overflow:hidden`: dentro verrebbe tagliato. */}
+      <button
+        type="button" className={'section-hub' + (scostato ? ' scostato' : '')}
+        onClick={() => setMenu(true)}
+        aria-label="Apri mosaico JARVIS" aria-haspopup="dialog" aria-expanded={menu}
+      >
+        {OCCHI}
+        <span>JARVIS</span>
+      </button>
+
+      <Mosaico aperto={menu} onChiudi={() => setMenu(false)} />
+    </div>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+  11.  FILE: components/vetro/Chat.jsx   (216 righe)
+════════════════════════════════════════════════════════════════════
+
+/* components/vetro/Chat.jsx — lo schermo della conversazione.
+ *
+ * Non e' uno stile inventato da me: Gaetano la chat l'aveva disegnata
+ * per intero nel suo file, con un nome suo - `assistant-display` - e
+ * tutto il corredo: il radar, l'onda della voce, i messaggi con gli
+ * angoli illuminati, la barra di scrittura a pillola. Qui c'e' il suo
+ * markup, classe per classe, attaccato alla chat vera dell'app.
+ *
+ * DUE COSE DA NON TOCCARE SENZA SAPERLO.
+ *
+ * 1. Gli `id` audioToggle e assistantClose. Nel suo foglio
+ *    l'impaginazione del telefono li posiziona PER ID
+ *    (`.display-header #audioToggle{grid-column:1}`), non per classe.
+ *    Rinominarli non rompe niente di visibile subito: li sposta in
+ *    mezzo all'intestazione.
+ *
+ * 2. Lo scegli-file sta dentro una <label>, e la sua riga `display`
+ *    e' scritta a mano sull'elemento. Il foglio di Gaetano contiene
+ *    `.compose input[type=file]{display:none}`, e un input nascosto
+ *    cosi' puo' non ricevere il clic che la label gli gira: la
+ *    fotocamera non si aprirebbe. La riga a mano vince sul foglio, e
+ *    l'input resta invisibile per via del ritaglio di `sr-only`.
+ */
+import { useEffect } from 'react';
+import SegnoVetro from './Segni';
+
+/* Le altezze delle stanghette dell'onda, le sue. Il secondo gruppo e'
+   lo specchio del primo. */
+const ONDA = [16, 25, 36, 21, 50, 33, 57, 38, 64, 28, 47, 19, 30, 44, 18];
+
+export const MARCHIO = { '--brand-image': "url('/vetro/marchio.webp')" };
+
+function Onda() {
+  return (
+    <div className="voice-wave" aria-hidden="true">
+      {[0, 1].map((lato) => (
+        <span className="wave-group" key={lato}>
+          {ONDA.map((h, i) => (
+            <i key={i} style={{ '--h': `${lato ? ONDA[ONDA.length - 1 - i] : h}px`, '--n': i }} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export default function ChatVetro({
+  messaggi = [],
+  pensa,                 // Jarvis sta scrivendo
+  inAscolto,             // il microfono e' acceso
+  testo, onTesto,
+  onInvia,
+  onVoce,
+  foto,                  // { accept, onFile } per la graffetta
+  spunti = [], onSpunto,
+  vocePersona, onVocePersona,   // leggere ad alta voce le risposte
+  onChiudi,
+  codaRef,               // dove scorrere quando arriva un messaggio
+}) {
+  const stato = inAscolto ? 'In ascolto' : pensa ? 'Elaborazione' : 'Pronto';
+
+  /* Finche' la conversazione e' aperta il corpo non scorre: sotto c'e'
+     il vetro, e lasciarlo scorrere dietro una finestra a tutto schermo
+     fa perdere il segno a chi torna indietro. Lo faceva anche il file
+     di Gaetano; me n'ero accorto leggendo il suo codice, non il suo
+     disegno. */
+  useEffect(() => {
+    const prima = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prima; };
+  }, []);
+
+  return (
+    /* Il contenitore e' TOLTO DAL FLUSSO apposta. `.vetro` porta con
+       se' `min-height:100dvh`, quindi un secondo `.vetro` nella
+       pagina aggiungerebbe uno schermo intero di altezza e la home
+       scorrerebbe su niente - misurati 844 px su un iPhone 15.
+       Dentro, `.assistant-display` e' gia' `fixed inset:0`: a questo
+       serve solo non occupare posto. */
+    <div
+      className="vetro"
+      style={{ ...MARCHIO, position: 'fixed', inset: 0, zIndex: 120 }}
+    >
+      <div className="assistant-display" role="dialog" aria-modal="true" aria-label="Conversazione con Jarvis">
+        <section className="assistant-glass">
+
+          <div className="display-header">
+            <div className="identity">
+              <span className="logo-slice" aria-hidden="true" />
+              <div>
+                <div className="brand-text">JARVIS</div>
+                <small>Assistente personale</small>
+              </div>
+            </div>
+            <div className="display-head-actions">
+              <button
+                type="button" id="audioToggle"
+                className={'display-icon-btn' + (vocePersona ? ' on' : '')}
+                onClick={onVocePersona} aria-pressed={!!vocePersona}
+                aria-label={vocePersona ? 'Spegni la lettura ad alta voce' : 'Leggi le risposte ad alta voce'}
+              >
+                <SegnoVetro nome={vocePersona ? 'volume' : 'mute'} />
+              </button>
+              <button
+                type="button" id="assistantClose" className="display-close"
+                onClick={onChiudi} aria-label="Chiudi la conversazione"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div className={'display-status' + (inAscolto ? ' listening' : pensa ? ' responding' : '')}>
+            <Onda />
+            <div className="radar"><span className="eye-slice" aria-hidden="true" /></div>
+            <div className="display-state" role="status">{stato}</div>
+            <span className="mini">Il tuo assistente personale</span>
+          </div>
+
+          <div className="dialogue" role="log" aria-live="polite" aria-label="Conversazione">
+            {messaggi.map((m, i) => (
+              <div className={'message' + (m.role === 'user' ? ' user' : '')} key={i}>
+                <div className="message-label">{m.role === 'user' ? 'Tu' : <><i />JARVIS</>}</div>
+                <div className="message-block">
+                  {(m.text || '').split('\n').map((riga, r) => <p key={r}>{riga}</p>)}
+                </div>
+              </div>
+            ))}
+
+            {pensa && (
+              <div className="message">
+                <div className="message-label"><i />JARVIS</div>
+                <div className="message-block">
+                  <div className="typing-dots" aria-label="Jarvis sta scrivendo"><i /><i /><i /></div>
+                </div>
+              </div>
+            )}
+            {/* Gli spunti stanno DENTRO la conversazione, in coda ai
+                messaggi, e solo finche' la conversazione non e'
+                cominciata: appena chiedi qualcosa spariscono. E' dove
+                e quando li metteva Gaetano
+                (`if(conversation.length===1)` nel suo codice); io li
+                avevo messi nel modulo di scrittura, sempre visibili,
+                e il modulo veniva 31 px piu' alto del suo. */}
+            {spunti.length > 0 && messaggi.length <= 1 && !pensa && (
+              <div className="prompt-row">
+                {spunti.map((s, i) => (
+                  <button
+                    type="button" key={s + i} className="suggestion"
+                    onClick={() => onSpunto?.(s)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div ref={codaRef} />
+          </div>
+
+          <form
+            className="compose"
+            onSubmit={(e) => { e.preventDefault(); onInvia?.(); }}
+          >
+            <div className="compose-row">
+              <button
+                type="button"
+                className={'display-icon-btn voice-button' + (inAscolto ? ' live' : '')}
+                onClick={onVoce} disabled={pensa && !inAscolto}
+                aria-label={inAscolto ? 'Ferma la registrazione' : 'Detta il messaggio'}
+                aria-pressed={!!inAscolto}
+              >
+                <SegnoVetro nome="mic" />
+              </button>
+
+              <div className="composer-pill">
+                <textarea
+                  rows={1} value={testo}
+                  onChange={(e) => onTesto?.(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onInvia?.(); }
+                  }}
+                  placeholder="Scrivi a Jarvis…"
+                  aria-label="Scrivi una domanda"
+                  disabled={pensa || inAscolto}
+                />
+                {foto && (
+                  <label className="display-icon-btn attachment-pick" aria-label="Allega una foto">
+                    <SegnoVetro nome="camera" />
+                    <input
+                      type="file" accept={foto.accept} className="sr-only"
+                      style={{ display: 'block' }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) foto.onFile(f);
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+
+              <button
+                type="submit" className="send"
+                disabled={!testo?.trim() || pensa || inAscolto}
+                aria-label="Invia"
+              >
+                <SegnoVetro nome="send" />
+              </button>
+            </div>
+          </form>
+
+        </section>
+      </div>
+    </div>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+  12.  FILE: components/vetro/Segni.jsx   (81 righe)
+════════════════════════════════════════════════════════════════════
+
+/* ── I SEGNI DEL DISPLAY DI VETRO ──
+ *
+ * I quaranta disegni che ha fatto Gaetano, presi dal suo file parola
+ * per parola. Non sono quelli di components/ui/Segni.jsx: li' il
+ * tratto e il disegno sono altri (la sua dispensa e' una scatola, la
+ * nostra un barattolo), e mescolarli darebbe due alfabeti sulla
+ * stessa schermata.
+ *
+ * Ogni voce e' l'elenco dei tracciati di un riquadro 24x24, disegnati
+ * di contorno: nessun riempimento, estremita' tonde.
+ *
+ * Una chiave che non c'e' NON ripiega sui tre puntini, come faceva il
+ * suo file: li' «bolletta» era diventata «varie» senza che nulla lo
+ * dicesse. Qui manca e basta, cosi' si vede.
+ */
+
+export const TRACCIATI = {
+  /* Due segni che nel suo file non c'erano, perche' il tasto
+     Impostazioni non c'era: disegnati nello stesso modo degli altri
+     - solo contorno, su una griglia di 24, spessore 1.7. */
+  ingranaggio: ["M12 8.6A3.4 3.4 0 1 0 12 15.4A3.4 3.4 0 1 0 12 8.6Z",
+                "M19.6 14.5 21.4 15.8 19.9 18.5 17.8 17.7A6.6 6.6 0 0 1 15.6 19L15.3 21.2H12.2M12.2 21.2H9.1L8.8 19A6.6 6.6 0 0 1 6.6 17.7L4.5 18.5 3 15.8 4.8 14.5A6.6 6.6 0 0 1 4.8 12A6.6 6.6 0 0 1 4.8 9.5L3 8.2 4.5 5.5 6.6 6.3A6.6 6.6 0 0 1 8.8 5L9.1 2.8H15.3L15.6 5A6.6 6.6 0 0 1 17.8 6.3L19.9 5.5 21.4 8.2 19.6 9.5A6.6 6.6 0 0 1 19.6 12A6.6 6.6 0 0 1 19.6 14.5Z"],
+  chiave: ["M15.5 3A5.5 5.5 0 1 1 10 8.5A5.5 5.5 0 0 1 15.5 3Z",
+           "M11.6 12.4 3 21", "M6 18 8 20", "M9 15 11 17"],
+  bolletta: ["M6 2.5 H15 L19 6.5 V21.5 H6 Z", "M15 2.5 V6.5 H19", "M9 11 H16", "M9 15 H16", "M9 18.5 H13"],
+  home: ["M3 11 12 3 21 11", "M5 10V21H19V10", "M9 21V15H15V21"],
+  dashboard: ["M3 21H22", "M5 20V12H8V20", "M10 20V8H13V20", "M15 20V4H18V20", "M20 20V2H22V20"],
+  diario: ["M12 5Q8 2 3 4V20Q8 18 12 21Q16 18 21 20V4Q16 2 12 5Z", "M12 5V21", "M6 7L9 8", "M6 11L9 12", "M15 8L18 7", "M15 12L18 11"],
+  vini: ["M6 2H9V7L11 10V21H4V10L6 7Z", "M14 9H21L21.5 13A4 4 0 0 1 13.5 13Z", "M17.5 17V22", "M15 22H20"],
+  entrate: ["M3 5C3 1 21 1 21 5S3 9 3 5Z", "M3 5V17C3 21 21 21 21 17V5", "M3 9C3 13 21 13 21 9", "M3 13C3 17 21 17 21 13"],
+  voce: ["M12 2A4 4 0 0 1 16 6V12A4 4 0 0 1 8 12V6A4 4 0 0 1 12 2Z", "M5 10V12A7 7 0 0 0 19 12V10", "M12 19V22", "M8 22H16"],
+  finanze: ["M13 5C13 2 22 2 22 5S13 8 13 5Z", "M13 5V16C13 19 22 19 22 16V5", "M13 9C13 12 22 12 22 9", "M13 13C13 16 22 16 22 13", "M2 13C2 10 12 10 12 13S2 16 2 13Z", "M2 13V20C2 23 12 23 12 20V13", "M2 17C2 20 12 20 12 17"],
+  liste: ["M3 5H3.5", "M3 12H3.5", "M3 19H3.5", "M8 5H21", "M8 12H21", "M8 19H21"],
+  mie: ["M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3", "M4 21C4 15 8 13 12 13S20 15 20 21"],
+  casa: ["M2 11L12 3 22 11", "M5 10V21H19V10", "M9 21V15H15V21"],
+  scorte: ["M6 3H18V6H6Z", "M7 6H17L19 10V21H5V10Z", "M9 11H15V17H9Z"],
+  spese: ["M2 5Q2 3.5 4 3.5H20Q22 3.5 22 5V19Q22 20.5 20 20.5H4Q2 20.5 2 19Z", "M2 9H22", "M5 16H9"],
+  negozi: ["M4 10V21H20V10", "M3 10H21L19 3H5Z", "M3 10Q5 14 8 11Q10 14 12 11Q14 14 16 11Q19 14 21 10", "M9 21V15H15V21"],
+  cene: ["M2 19H22", "M4 17A8 8 0 0 1 20 17Z", "M12 7V9", "M10 5Q12 3 14 5", "M2 22H22"],
+  varie: ["M5 12h.2", "M12 12h.2", "M19 12h.2"],
+  vestiti: ["M8 3L3 6 1 11 6 14 8 11V22H16V11L18 14 23 11 21 6 16 3Q12 8 8 3Z"],
+  scontrino: ["M5 2L8 3.7 11 2 14 3.7 17 2 20 3.7V22L17 20.3 14 22 11 20.3 8 22 5 20.3Z", "M9 7H16", "M9 11H16", "M9 15H16", "M9 18H13"],
+  search: ["M4 4H15V15H4Z", "M15 15 21 21"],
+  arrow: ["M5 12H19", "M13 6 19 12 13 18"],
+  back: ["M19 12H5", "M11 6 5 12 11 18"],
+  plus: ["M12 4V20", "M4 12H20"],
+  mic: ["M12 2A4 4 0 0 1 16 6V12A4 4 0 0 1 8 12V6A4 4 0 0 1 12 2Z", "M5 10V12A7 7 0 0 0 19 12V10", "M12 19V23", "M8 23H16"],
+  chat: ["M21 11.1C21 16 16.8 19 12 19C10.8 19 9.5 18.8 8.5 18.4L3.5 21L4.9 16.5C3.6 15 3 13.1 3 11.1C3 6.4 7 3 12 3C17 3 21 6.4 21 11.1Z", "M7.5 11h.2", "M12 11h.2", "M16.5 11h.2"],
+  camera: ["M3 6H7L9 3H15L17 6H21Q22 6 22 8V19Q22 21 20 21H4Q2 21 2 19V8Q2 6 3 6Z", "M12 9A4.5 4.5 0 1 0 12 18A4.5 4.5 0 1 0 12 9Z"],
+  clock: ["M7 3H17L21 7V17L17 21H7L3 17V7Z", "M12 7V12L16 14"],
+  volume: ["M3 9H7L12 4V20L7 15H3Z", "M15 8L18 10V14L15 16", "M19 5L22 9V15L19 19"],
+  mute: ["M3 9H7L12 4V20L7 15H3Z", "M16 9L21 15", "M21 9L16 15"],
+  send: ["M2 10L22 2 16 22 11 13Z", "M11 13L22 2"],
+  warning: ["M12 3 22 21H2Z", "M12 9V14", "M12 17V18"],
+  eyeOpen: ["M2 12 7 6H17L22 12 17 18H7Z", "M9 10 12 8 15 10V14L12 16 9 14Z"],
+  eyeClosed: ["M2 12 7 6H17L22 12 17 18H7Z", "M4 3 21 21", "M9 10 12 8 15 10V14L12 16 9 14Z"],
+  menu: ["M4 6H20", "M4 12H20", "M4 18H20"],
+  bell: ["M5 18H19L17.6 15.6V10A5.6 5.6 0 0 0 6.4 10V15.6Z", "M10 21Q12 23 14 21", "M12 3V4.4"],
+  wallet: ["M4 6V5Q4 3.8 6 3.5L19 2.8V6", "M3 6H19Q21 6 21 8V19Q21 21 19 21H5Q3 21 3 19Z", "M21 11H16Q14 11 14 13Q14 15 16 15H21", "M17 13H17.2"],
+  wine: ["M7 2H17L18.6 9A6.6 6.6 0 0 1 5.4 9Z", "M12 15.5V22", "M8.2 22H15.8"],
+  cart: ["M2 3H5L8.4 16H19.2L22 7H6", "M8.4 16L7.5 18.5H20", "M10 21A1.2 1.2 0 1 0 10 23.4A1.2 1.2 0 1 0 10 21", "M18 21A1.2 1.2 0 1 0 18 23.4A1.2 1.2 0 1 0 18 21"],
+  stock: ["M5 2L12 5 19 2 12 0Z", "M5 2V8L12 11 19 8V2", "M12 5V11", "M1 12L7 9 13 12 7 15Z", "M1 12V19L7 22 13 19V12", "M7 15V22", "M13 12L18 9 23 12 18 15Z", "M13 12V19L18 22 23 19V12", "M18 15V22"],
+  calendar: ["M4 5H20Q22 5 22 7V20Q22 22 20 22H4Q2 22 2 20V7Q2 5 4 5Z", "M7 2V8", "M17 2V8", "M2 11H22", "M7 15H7.2", "M12 15H12.2", "M17 15H17.2", "M7 19H7.2", "M12 19H12.2", "M17 19H17.2"],
+  chevron: ["M9 5L16 12 9 19"],
+};
+
+/** Un segno. `nome` deve essere una chiave di TRACCIATI. */
+export default function SegnoVetro({ nome, size = 24, ...resto }) {
+  const d = TRACCIATI[nome];
+  if (!d) return null;
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24"
+      stroke="currentColor" strokeWidth={1.7}
+      strokeLinecap="round" strokeLinejoin="round" fill="none"
+      aria-hidden="true" {...resto}
+    >
+      {d.map((p, i) => <path key={i} d={p} />)}
+    </svg>
+  );
+}
+
+
+════════════════════════════════════════════════════════════════════
+  13.  FILE: components/ui/index.jsx   (382 righe)
+════════════════════════════════════════════════════════════════════
+
+// components/ui/index.jsx
+//
+// I mattoni della nuova interfaccia. Pochi, generici, tutti con lo stesso
+// anello di focus e la stessa area toccabile.
+//
+// Regole che valgono per tutti:
+//  - area di tocco minima 44px, perché l'app si usa al supermercato con una
+//    mano sola e il carrello nell'altra;
+//  - nessun colore scritto a mano: solo i token di tailwind.config.js;
+//  - il movimento è un di più, mai l'unico segnale di stato.
+
+import { Children, cloneElement, forwardRef, isValidElement, useEffect, useRef } from 'react';
+import { cn } from '../../lib/cn';
+
+/* ─────────────────────────── Carta ─────────────────────────── */
+
+/** Tinte disponibili. Scritte per esteso perche' Tailwind legge il
+ *  sorgente: una classe composta a runtime non finirebbe nel CSS. */
+const ACCENTI = {
+  /* Il colore del marchio: serve dove il logo e' in scena (l'accesso) e
+     nei banner dei titoli. Vedi i token jarvis-* in tailwind.config.js,
+     presi dai pixel del logo animato. */
+  jarvis:  'border-t-2 border-t-jarvis-occhio/70 shadow-luce-jarvis bg-gradient-to-b from-jarvis-occhio/[.10] to-transparent',
+  menta:   'border-t-2 border-t-menta/60 shadow-luce-menta bg-gradient-to-b from-menta/[.10] to-transparent',
+  pesca:   'border-t-2 border-t-pesca/60 shadow-luce-pesca bg-gradient-to-b from-pesca/[.10] to-transparent',
+  lampone: 'border-t-2 border-t-lampone/60 shadow-luce-lampone bg-gradient-to-b from-lampone/[.10] to-transparent',
+  limone:  'border-t-2 border-t-limone/60 shadow-luce-limone bg-gradient-to-b from-limone/[.10] to-transparent',
+  salvia:  'border-t-2 border-t-salvia/60 shadow-luce-salvia bg-gradient-to-b from-salvia/[.10] to-transparent',
+  vini:    'border-t-2 border-t-sezione-vini/60 shadow-luce-vini bg-gradient-to-b from-sezione-vini/[.10] to-transparent',
+  // Le quattro sezioni di spesa, con i colori della NavBar.
+  casa:    'border-t-2 border-t-sezione-casa/60 shadow-luce-casa bg-gradient-to-b from-sezione-casa/[.10] to-transparent',
+  vestiti: 'border-t-2 border-t-sezione-vestiti/60 shadow-luce-vestiti bg-gradient-to-b from-sezione-vestiti/[.10] to-transparent',
+  cene:    'border-t-2 border-t-sezione-cene/60 shadow-luce-cene bg-gradient-to-b from-sezione-cene/[.10] to-transparent',
+  varie:   'border-t-2 border-t-sezione-varie/60 shadow-luce-varie bg-gradient-to-b from-sezione-varie/[.10] to-transparent',
+};
+
+/**
+ * Superficie di base. Con `accento` prende un filo di colore sul bordo
+ * superiore: basta quello perche' le sezioni si distinguano a colpo
+ * d'occhio invece di essere sei rettangoli identici.
+ */
+/** `imbottita={false}` toglie il margine interno: serve a chi mette dentro
+ *  qualcosa che deve arrivare al bordo, come la mappa. Non basta passare
+ *  `p-0` nella className — Tailwind emette `.p-4` dopo `.p-0`, quindi a
+ *  parita' di specificita' vinceva comunque il margine. */
+export function Carta({
+  as: Tag = 'div', accento, imbottita = true,
+  apribile = false, id, aperta = true,
+  className, children, ...resto
+}) {
+  if (!apribile) {
+    return (
+      <Tag className={cn('carta', imbottita && 'p-4', accento && ACCENTI[accento], className)} {...resto}>
+        {children}
+      </Tag>
+    );
+  }
+  return (
+    <CartaApribile
+      accento={accento} imbottita={imbottita} id={id} aperta={aperta}
+      className={className} {...resto}
+    >
+      {children}
+    </CartaApribile>
+  );
+}
+
+/**
+ * La scheda che si chiude.
+ *
+ * Il titolo lo prende dalla scheda stessa: cerca fra i figli il <Titolo>
+ * e lo usa come linguetta. Cosi' i quarantasei punti dove le schede sono
+ * gia' scritte non vanno riscritti - basta aggiungere «apribile».
+ *
+ * Sotto c'e' <details>, non uno stato di React, e non per pigrizia:
+ *  - si apre con la tastiera e lo screen reader lo annuncia, gratis;
+ *  - niente stato vuol dire niente differenza fra quello che disegna il
+ *    server e quello che disegna il telefono, che e' il guaio di
+ *    qualunque pannello che si ricorda com'era: al primo disegno il
+ *    server non puo' sapere cosa c'e' scritto nella memoria del
+ *    browser, e React protesta.
+ * Il ricordo lo scriviamo e lo rileggiamo toccando il nodo direttamente,
+ * fuori dal giro dei ridisegni.
+ */
+function CartaApribile({ accento, imbottita, id, aperta, className, children, ...resto }) {
+  const rif = useRef(null);
+  const chiave = id ? `jarvis-pannello-${id}` : null;
+
+  useEffect(() => {
+    const nodo = rif.current;
+    if (!nodo || !chiave) return;
+    try {
+      const v = localStorage.getItem(chiave);
+      if (v !== null) nodo.open = v === '1';
+    } catch { /* memoria negata: resta com'era */ }
+  }, [chiave]);
+
+  const ricorda = (e) => {
+    if (!chiave) return;
+    try { localStorage.setItem(chiave, e.currentTarget.open ? '1' : '0'); } catch { /* idem */ }
+  };
+
+  const figli = Children.toArray(children);
+  const i = figli.findIndex((f) => isValidElement(f) && f.type === Titolo);
+
+  // Senza un <Titolo> non c'e' linguetta da cui tirare: meglio una
+  // scheda normale che una che non si riapre piu'.
+  if (i < 0) {
+    return (
+      <div className={cn('carta', imbottita && 'p-4', accento && ACCENTI[accento], className)} {...resto}>
+        {children}
+      </div>
+    );
+  }
+
+  const testata = figli[i];
+  const corpo = figli.filter((_, k) => k !== i);
+
+  return (
+    <details
+      ref={rif} open={aperta} onToggle={ricorda}
+      className={cn('carta apribile', accento && ACCENTI[accento], className)}
+      {...resto}
+    >
+      <summary className={cn('flex items-start gap-2', imbottita && 'p-4')}>
+        <div className="min-w-0 flex-1">
+          {cloneElement(testata, { className: cn(testata.props.className, '!mb-0') })}
+        </div>
+        <ChevronGiu />
+      </summary>
+      <div className={cn(imbottita && 'px-4 pb-4')}>{corpo}</div>
+    </details>
+  );
+}
+
+/** La freccia della linguetta: gira quando la scheda si apre. */
+function ChevronGiu() {
+  return (
+    <svg
+      width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter"
+      className="freccia mt-3 shrink-0 text-crema/45" aria-hidden="true"
+    >
+      <path d="M6 9.5 L12 15.5 L18 9.5" />
+    </svg>
+  );
+}
+
+/* ─────────────────────────── Bottone ─────────────────────────── */
+
+const STILI = {
+  jarvis: 'bg-jarvis-occhio text-jarvis-scuro hover:brightness-110 active:scale-[.97] font-semibold shadow-luce-jarvis',
+  pieno: 'bg-menta text-fondo-900 hover:brightness-110 active:scale-[.97] font-semibold shadow-luce-menta',
+  caldo: 'bg-pesca text-fondo-900 hover:brightness-110 active:scale-[.97] font-semibold shadow-luce-pesca',
+  fantasma: 'bg-white/[.07] text-crema hover:bg-white/[.12] active:scale-[.97] border border-white/10',
+  nudo: 'text-crema/80 hover:text-crema hover:bg-white/[.07]',
+  pericolo: 'bg-lampone/90 text-fondo-900 hover:brightness-110 active:scale-[.97] font-semibold shadow-luce-lampone',
+};
+
+const MISURE = {
+  s: 'h-9 px-3 text-sm rounded-xl gap-1.5',
+  m: 'h-11 px-4 text-[15px] rounded-2xl gap-2',
+  l: 'h-13 px-5 text-base rounded-morbido gap-2.5',
+  tondo: 'h-12 w-12 rounded-full justify-center',
+};
+
+export const Bottone = forwardRef(function Bottone(
+  { stile = 'fantasma', misura = 'm', className, children, ...resto },
+  ref
+) {
+  return (
+    <button
+      ref={ref}
+      className={cn(
+        'group tocco anello inline-flex items-center justify-center',
+        'transition-[transform,background-color,filter] duration-150',
+        'disabled:pointer-events-none disabled:opacity-45',
+        STILI[stile],
+        MISURE[misura],
+        className
+      )}
+      {...resto}
+    >
+      {children}
+    </button>
+  );
+});
+
+/* ─────────────────────────── Campo ─────────────────────────── */
+
+export const Campo = forwardRef(function Campo(
+  { etichetta, prefisso, suffisso, className, id, ...resto }, ref
+) {
+  const idCampo = id || resto.name;
+  return (
+    <label className="block">
+      {etichetta && (
+        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-crema/55">
+          {etichetta}
+        </span>
+      )}
+      <span className="relative flex items-center">
+        {/* `prefisso` sta a sinistra come `suffisso` sta a destra: una
+            piccola icona dentro al campo (una busta per la mail, un
+            lucchetto per la password). Serviva alla schermata di
+            accesso, e disegnarla da fuori voleva dire indovinare a mano
+            dove finisce l'etichetta. */}
+        {prefisso && (
+          <span className="pointer-events-none absolute left-3.5 flex items-center text-crema/40">
+            {prefisso}
+          </span>
+        )}
+        <input
+          ref={ref}
+          id={idCampo}
+          className={cn(
+            'tocco anello w-full rounded-2xl border border-white/10 bg-fondo-900/50 py-2.5',
+            'text-crema placeholder:text-crema/35',
+            'transition-colors focus:border-menta/45',
+            prefisso ? 'pl-10' : 'px-3.5',
+            suffisso ? 'pr-12' : (prefisso ? 'pr-3.5' : ''),
+            className
+          )}
+          {...resto}
+        />
+        {suffisso && (
+          <span className="pointer-events-none absolute right-3.5 text-sm text-crema/45">{suffisso}</span>
+        )}
+      </span>
+    </label>
+  );
+});
+
+/* ─────────────────────────── Etichetta ─────────────────────────── */
+
+const TONI = {
+  neutro: 'bg-white/10 text-crema/75',
+  menta: 'bg-menta/15 text-menta ring-1 ring-inset ring-menta/35',
+  pesca: 'bg-pesca/15 text-pesca ring-1 ring-inset ring-pesca/35',
+  lampone: 'bg-lampone/15 text-lampone ring-1 ring-inset ring-lampone/35',
+  limone: 'bg-limone/15 text-limone ring-1 ring-inset ring-limone/35',
+  salvia: 'bg-salvia/15 text-salvia ring-1 ring-inset ring-salvia/35',
+  vini: 'bg-sezione-vini/15 text-sezione-vini ring-1 ring-inset ring-sezione-vini/35',
+  casa: 'bg-sezione-casa/15 text-sezione-casa ring-1 ring-inset ring-sezione-casa/35',
+  vestiti: 'bg-sezione-vestiti/15 text-sezione-vestiti ring-1 ring-inset ring-sezione-vestiti/35',
+  cene: 'bg-sezione-cene/15 text-sezione-cene ring-1 ring-inset ring-sezione-cene/35',
+  varie: 'bg-sezione-varie/15 text-sezione-varie ring-1 ring-inset ring-sezione-varie/35',
+};
+
+export function Etichetta({ tono = 'neutro', className, children }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-pillola px-2 py-0.5 text-xs font-semibold',
+        TONI[tono],
+        className
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* ─────────────────────────── Titolo animato ─────────────────────────── */
+
+/**
+ * Titolo di sezione con icona che si muove da sola.
+ *
+ * L'animazione parte una volta all'ingresso e poi si ferma: un titolo che
+ * saltella all'infinito stanca dopo trenta secondi.
+ */
+const PASTIGLIE = {
+  menta: 'bg-menta/15 text-menta',
+  pesca: 'bg-pesca/15 text-pesca',
+  lampone: 'bg-lampone/15 text-lampone',
+  limone: 'bg-limone/15 text-limone',
+  salvia: 'bg-salvia/15 text-salvia',
+  vini: 'bg-sezione-vini/15 text-sezione-vini',
+  casa: 'bg-sezione-casa/15 text-sezione-casa',
+  vestiti: 'bg-sezione-vestiti/15 text-sezione-vestiti',
+  cene: 'bg-sezione-cene/15 text-sezione-cene',
+  varie: 'bg-sezione-varie/15 text-sezione-varie',
+};
+
+export function Titolo({ icona, tono = 'menta', children, sottotitolo, azione, className }) {
+  return (
+    <div className={cn('group mb-4 flex flex-wrap items-start gap-3', className)}>
+      {icona && (
+        <span className={cn('lucina mt-0.5 h-11 w-11 shrink-0', PASTIGLIE[tono])}>
+          {icona}
+        </span>
+      )}
+      {/* basis-48: sotto questa larghezza l'azione va a capo invece di
+          schiacciare il titolo in due righe. */}
+      <div className="min-w-0 flex-1 basis-48">
+        <h2 className="animate-entrataSu truncate text-xl font-semibold text-crema sm:text-[1.6rem]">
+          {children}
+        </h2>
+        {sottotitolo && (
+          <p className="mt-0.5 text-sm text-crema/55">{sottotitolo}</p>
+        )}
+      </div>
+      {/* ml-auto: quando va a capo resta comunque allineata a destra. */}
+      {azione && <div className="ml-auto shrink-0">{azione}</div>}
+    </div>
+  );
+}
+
+/* ─────────────────────────── Stato vuoto ─────────────────────────── */
+
+/** L'icona prende il colore della scheda che la contiene: in una carta
+ *  lampone un'icona menta sembrava finita li' per sbaglio. */
+const ICONE_VUOTO = {
+  menta: 'text-menta/70',
+  pesca: 'text-pesca/70',
+  lampone: 'text-lampone/70',
+  limone: 'text-limone/70',
+  salvia: 'text-salvia/70',
+  vini: 'text-sezione-vini/70',
+  casa: 'text-sezione-casa/70',
+  vestiti: 'text-sezione-vestiti/70',
+  cene: 'text-sezione-cene/70',
+  varie: 'text-sezione-varie/70',
+};
+
+export function Vuoto({ icona, titolo, testo, azione, tono = 'menta', className }) {
+  return (
+    <div className={cn('group flex flex-col items-center gap-3 px-6 py-12 text-center', className)}>
+      {icona && <span className={ICONE_VUOTO[tono] ?? ICONE_VUOTO.menta}>{icona}</span>}
+      <p className="font-titolo text-lg text-crema/85">{titolo}</p>
+      {testo && <p className="max-w-xs text-sm leading-relaxed text-crema/50">{testo}</p>}
+      {azione && <div className="mt-1">{azione}</div>}
+    </div>
+  );
+}
+
+/* ─────────────────────────── Scheletro ─────────────────────────── */
+
+/** Segnaposto durante il caricamento: meglio di uno spinner che non dice nulla. */
+export function Scheletro({ className }) {
+  return (
+    <div
+      className={cn(
+        'animate-scorrimento rounded-xl',
+        'bg-[linear-gradient(90deg,rgba(255,255,255,.04)_25%,rgba(255,255,255,.10)_50%,rgba(255,255,255,.04)_75%)]',
+        'bg-[length:200%_100%]',
+        className
+      )}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* ─────────────────────────── Avviso ─────────────────────────── */
+
+const AVVISI = {
+  ok: 'border-salvia/40 bg-salvia/[.14] text-salvia',
+  errore: 'border-lampone/40 bg-lampone/[.14] text-lampone',
+  info: 'border-menta/40 bg-menta/[.14] text-menta',
+};
+
+export function Avviso({ tipo = 'info', children, onChiudi, className }) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        'animate-entrataSu flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-sm font-medium',
+        AVVISI[tipo],
+        className
+      )}
+    >
+      <span className="flex-1">{children}</span>
+      {onChiudi && (
+        <button onClick={onChiudi} className="anello tocco -mr-1 px-1 opacity-70 hover:opacity-100" aria-label="Chiudi">
+          ×
+        </button>
+      )}
+    </div>
+  );
+}
+
+export { Negozio } from './Negozio';
+
+
+════════════════════════════════════════════════════════════════════
+  14.  FILE: components/ui/Segni.jsx   (163 righe)
+════════════════════════════════════════════════════════════════════
+
+// components/ui/Segni.jsx
+//
+// I segni di Jarvis: un alfabeto solo, nella lingua del marchio.
+//
+// Le icone di prima venivano da tre posti diversi - alcune disegnate a
+// mano, alcune da lucide, alcune scritte dentro la barra - e parlavano
+// lingue diverse: angoli tondi, tratti morbidi, curve. Accanto a un
+// logo fatto di rette e tagli a 45 gradi stonavano.
+//
+// Qui la regola e' una sola e vale per tutti:
+//
+//   - rette e diagonali a 45 gradi, nessuna curva;
+//     dove servirebbe un cerchio c'e' un ottagono o un rombo
+//   - tratto 1.6, estremita' squadrate, giunzioni a spigolo
+//   - griglia 24x24, il segno sta fra 3 e 21
+//
+// Il colore non e' qui: arriva da fuori con currentColor, cosi' ogni
+// sezione tiene il suo. La luce la mette .lucina in styles/ui.css.
+//
+// Un file solo, quattordici sezioni piu' i gesti della home: cambiare
+// la lingua dei segni domani vuol dire toccare questo e basta.
+
+import { cn } from '../../lib/cn';
+
+const D = {
+  /* ── le quattordici sezioni ───────────────────────────────────── */
+
+  home: ['M3 11 L12 3.5 L21 11', 'M5.5 10 V20.5 H18.5 V10'],
+
+  liste: [
+    'M3 4 H6 V7 H3 Z', 'M3 10.5 H6 V13.5 H3 Z', 'M3 17 H6 V20 H3 Z',
+    'M9.5 5.5 H21', 'M9.5 12 H21', 'M9.5 18.5 H21',
+  ],
+
+  finanze: [
+    'M2.5 5.5 H21.5 V18.5 H2.5 Z',
+    'M12 9 L15 12 L12 15 L9 12 Z',
+    'M6 9.5 V14.5', 'M18 9.5 V14.5',
+  ],
+
+  entrate: ['M12 18 V3.5', 'M6 9.5 L12 3.5 L18 9.5', 'M3.5 21 H20.5'],
+
+  spese: ['M12 3.5 V18', 'M6 12 L12 18 L18 12', 'M3.5 21 H20.5'],
+
+  casa: [
+    'M3 11 L12 3.5 L21 11', 'M5.5 10 V20.5 H18.5 V10',
+    'M13 12 L10 16.5 H12.5 L11 20',
+  ],
+
+  scorte: ['M4 3 H20 V21 H4 Z', 'M12 3 V21', 'M9.5 10.5 V13.5', 'M14.5 10.5 V13.5'],
+
+  vestiti: ['M10 6 V4.5 H14 V6', 'M12 6 V9', 'M12 9 L3 17 H21 L12 9'],
+
+  cene: [
+    'M5 3 V8', 'M7.5 3 V8', 'M10 3 V8',
+    'M5 8 H10 V10.5 H5 Z', 'M7.5 10.5 V21',
+    'M15 3 H18.5 V10.5 H15 Z', 'M16.75 10.5 V21',
+  ],
+
+  varie: ['M3 7 L12 2.5 L21 7 V17 L12 21.5 L3 17 Z', 'M3 7 L12 11.5 L21 7', 'M12 11.5 V21.5'],
+
+  vini: ['M6 3.5 H18 L12 13 Z', 'M12 13 V19.5', 'M8 19.5 H16'],
+
+  voce: [
+    'M10 5 L11.5 3.5 H12.5 L14 5 V11.5 H10 Z',
+    'M6 11 L12 17 L18 11', 'M12 17 V21', 'M8 21 H16',
+  ],
+
+  diario: ['M5 3 H19 V21 H5 Z', 'M8.5 3 V21', 'M11.5 8 H16', 'M11.5 12 H16'],
+
+  negozi: ['M3 3.5 H21 L19 9 H5 Z', 'M5 9 V20.5 H19 V9', 'M10 20.5 V14.5 H14 V20.5'],
+
+  /* ── i gesti della home ───────────────────────────────────────── */
+
+  parla: ['M3 4 H21 V16 H9.5 L4.5 20.5 V16 H3 Z', 'M7.5 8 H16.5', 'M7.5 12 H13'],
+
+  scontrino: [
+    'M5 2.5 H19 V21.5 L16.5 19.5 L14 21.5 L11.5 19.5 L9 21.5 L6.5 19.5 L5 21.5 Z',
+    'M8 7 H16', 'M8 11 H16', 'M8 15 H13',
+  ],
+
+  bolletta: ['M6 2.5 H15 L19 6.5 V21.5 H6 Z', 'M15 2.5 V6.5 H19', 'M9 11 H16', 'M9 15 H16', 'M9 18.5 H13'],
+
+  carrello: [
+    'M2.5 3.5 H5.5 L8 15 H18.5 L21 7 H6',
+    'M9.5 17 L11 18.5 L9.5 20 L8 18.5 Z',
+    'M17 17 L18.5 18.5 L17 20 L15.5 18.5 Z',
+  ],
+
+  mancanti: ['M12 2.5 L21.5 20 H2.5 Z', 'M12 9.5 V14.5', 'M12 17 V17.5'],
+  // Un lucchetto: quello che non si divide con nessuno.
+  mie: ['M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5', 'M5.5 10.5 H18.5 V20.5 H5.5 Z', 'M12 14 V17'],
+  // Due persone sotto lo stesso tetto: la casa condivisa.
+  condivisa: [
+    'M3 10.5 L12 3.5 L21 10.5',
+    'M5.5 9.5 V20.5 H18.5 V9.5',
+    'M9 14 A1.6 1.6 0 1 1 9 13.9 Z',
+    'M15 14 A1.6 1.6 0 1 1 15 13.9 Z',
+    'M7 20.5 V18.5 H11 V20.5',
+    'M13 20.5 V18.5 H17 V20.5',
+  ],
+
+  /* ── i tre gesti del sommelier ────────────────────────────────── */
+
+  /* Il QR sul tavolo del ristorante. Un codice vero e' tutto quadrati,
+     quindi qui la lingua di casa - rette e spigoli - non e' una rinuncia:
+     e' proprio il disegno giusto. Tre squadre agli angoli e qualche
+     tessera in mezzo, come ne ha uno vero. */
+  qr: [
+    'M3.5 3.5 H9 V9 H3.5 Z',
+    'M15 3.5 H20.5 V9 H15 Z',
+    'M3.5 15 H9 V20.5 H3.5 Z',
+    'M5.5 5.5 H7 V7 H5.5 Z',
+    'M17 5.5 H18.5 V7 H17 Z',
+    'M5.5 17 H7 V18.5 H5.5 Z',
+    'M12 3.5 V6',
+    'M12 8.5 V11',
+    'M15 12 H17.5',
+    'M19.5 12 H20.5',
+    'M12 15 H14.5',
+    'M17 15 V17.5',
+    'M12 18.5 V20.5',
+    'M20 17 V20.5 H17',
+  ],
+
+  /* La carta dei vini del locale: un foglio, e dentro le righe dei vini
+     con il prezzo staccato a destra - che e' poi come si legge una carta,
+     il nome a sinistra e la cifra in fondo. */
+  carta: [
+    'M5 2.5 H19 V21.5 H5 Z',
+    'M8 7 H13',
+    'M15.5 7 H16.5',
+    'M8 11 H13',
+    'M15.5 11 H16.5',
+    'M8 15 H13',
+    'M15.5 15 H16.5',
+    'M8 18.5 H11',
+  ],
+};
+
+/**
+ * Un segno dell'alfabeto di Jarvis.
+ *
+ * @param {keyof D} nome
+ * @param {number}  size
+ */
+export function Segno({ nome, size = 24, className }) {
+  const tratti = D[nome];
+  if (!tratti) return null;
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.6"
+      strokeLinecap="square" strokeLinejoin="miter"
+      className={cn('shrink-0', className)} aria-hidden="true"
+    >
+      {tratti.map((d) => <path key={d} d={d} />)}
+    </svg>
+  );
+}
+
+/** I nomi disponibili, perche' le prove possano controllarli tutti. */
+export const NOMI_SEGNI = Object.keys(D);
+
+
+════════════════════════════════════════════════════════════════════
+  FINE
+════════════════════════════════════════════════════════════════════
